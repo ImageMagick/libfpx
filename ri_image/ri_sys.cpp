@@ -617,8 +617,9 @@ Boolean Toolkit_Interleave (Pixel* source, long width, long height)
       incchannel = width*height;
       incline    = 0;
       break;
-    case Interleaving_Pixel:
-      break;
+    default:
+      FastDeleteArray(dest, unsigned char);
+      return true;
   }
   
   // init pointers
@@ -678,8 +679,7 @@ Boolean Toolkit_UnInterleave (Pixel* source, Pixel* dest, long sourceWidth, long
     incline    = (sourceWidth-destWidth);
     break;
   default:
-    {
-    }
+    return true;
   }
   
   // init pointers

@@ -1516,15 +1516,13 @@ FPXStatus PResolutionLevel::ReadInARectangle(Pixel* bufferOut, short pixelsPerLi
     pixToTile[i] = short(float(i) / ratio + 0.01);
       
   // Declare and init some variables before the main loop...
-  int heightOfBuffer, widthOfBuffer;   // Width and height to be written for each bloc
-  int yBloc = 0;             // Top coordinate in the resolution level
+  int heightOfBuffer = 0, widthOfBuffer;   // Width and height to be written for each bloc
   int topInBuffer = 0;         // Top coordinate in the buffer
   PTile* tile = tiles;          // Pointer to the current bloc of the resolution level
 
   // Loop on the height 
   for (short hBloc = 0; hBloc < nbTilesH; ++hBloc) {
   
-    int xBloc = 0;     // Left coordinate in the resolution level
     int leftInBuffer = 0;  // Left coordinate in the buffer
 
     // Loop on the width
@@ -1606,12 +1604,10 @@ FPXStatus PResolutionLevel::ReadInARectangle(Pixel* bufferOut, short pixelsPerLi
         bufferLine += pixelsPerLine;
       }
       
-      xBloc += tile->width;       // Increment left coordinate in the resolution level
       leftInBuffer += widthOfBuffer;    // Increment left coordinate in the buffer
       ++tile;               // Next tile
     }
     
-    yBloc += tile->height;      // Increment top coordinate in the resolution level
     topInBuffer += heightOfBuffer;  // Increment top coordinate in the buffer
   }
   

@@ -662,6 +662,7 @@ void TransfoPerspective::Set4Points (const PositionMv& a0, const PositionMv& a1,
    }
    
    for (j=0;j<=n-1;j++) {
+      imax = j;
       
       for (i=0;i<j;i++) {
          sum = matrix[i][j];

@@ -622,7 +622,7 @@ FPXStatus PResolutionFlashPix::SetResolutionDescription()
   
   // Decimation method (required)
   if (fileFPX->SetImageContentProperty (PID_DecimationMethod(FlashPixIdentifier), TYP_DecimationMethod, &aProp)) {  // Subimage decimation method
-    DWORD decimation;
+    DWORD decimation = 2;
     switch (fatherFile->convolution) {
       case Convolution_Standard:      // 2x2 averaging
         decimation = 2;

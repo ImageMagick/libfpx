@@ -115,6 +115,7 @@
                 PositionMv p2;
 
                 VecteurMv();
+                VecteurMv(const VecteurMv& vecteurMv);
                 VecteurMv(const PositionMv& p1, const PositionMv& p2);
                 VecteurMv(float x1, float y1, float x2, float y2);
                 
@@ -145,6 +146,7 @@
   
   public:
                 RectangleMv();
+                RectangleMv(const RectangleMv& r);
                 RectangleMv(const PositionMv& coin1, const PositionMv& coin2);
                 RectangleMv(float x1, float y1, float x2, float y2);
                 
@@ -297,6 +299,11 @@
     p2.h = (float)0.;
     p2.v = (float)0.;
   }
+
+  inline VecteurMv::VecteurMv(const VecteurMv& vecteurMv)
+    : p1(vecteurMv.p1), p2(vecteurMv.p2)
+  {
+  }
   
   inline VecteurMv::VecteurMv(const PositionMv& p1, const PositionMv& p2)
   {
@@ -333,6 +340,11 @@
     coin_inf.v = (float)0.;
     coin_sup.h = (float)0.;
     coin_sup.v = (float)0.;
+  }
+
+  inline RectangleMv::RectangleMv(const RectangleMv& r)
+    : coin_inf(r.coin_inf), coin_sup(r.coin_sup)
+  {
   }
   
   inline Boolean operator ==(const RectangleMv& r1, const RectangleMv& r2)

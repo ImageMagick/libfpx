@@ -44,7 +44,7 @@ DECLARE_DEBUG(msf);
 
 #define msfDebugOut(x)
 #define msfAssert(e)
-#define msfVerify(e) (e)
+#define msfVerify(e) ((void)(e))
 
 #endif
 

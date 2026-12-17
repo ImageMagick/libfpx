@@ -327,6 +327,7 @@ SCODE CDirectStream::WriteAt(
         return S_OK;
 
     SCODE sc;
+    CMStream *pms = _stmh.GetMS();
     
     if (ulOffset + ulCount > _ulSize)
     {
@@ -339,8 +340,6 @@ SCODE CDirectStream::WriteAt(
         }
     }
 
-    CMStream *pms;
-    pms = _stmh.GetMS();
     msfAssert(pms != NULL);
 
     //  This should be an inline call to MWrite

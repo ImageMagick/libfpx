@@ -487,7 +487,7 @@ size_t outbuf_size  /* size of the output buffer */
 )
 {
   int check;
-  long finalSize;
+  long finalSize = -1;
   size_t inBufSize;
   long offset;
   ENCODER_STRUCT *jpg = (ENCODER_STRUCT *)encoder;

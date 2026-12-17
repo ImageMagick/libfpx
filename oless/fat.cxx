@@ -175,7 +175,7 @@ SCODE CFat::GetFree(ULONG ulCount, SECT *psectRet)
 {
     FSINDEX ipfs;
     FSOFFSET isect;
-    SECT sectRetval;
+    SECT sectRetval = ENDOFCHAIN;
     SCODE sc;
     
     SECT sectLast = ENDOFCHAIN;
@@ -315,7 +315,7 @@ SCODE CFat::GetFree(ULONG ulCount, SECT *psectRet)
             }
             isectStart = 0;
         }
-        if (sectRetval >= _sectMax)
+        if (sectRetval != ENDOFCHAIN && sectRetval >= _sectMax)
         {
             _sectMax = sectRetval + 1;
         }

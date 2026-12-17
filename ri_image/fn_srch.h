@@ -51,6 +51,7 @@
                 FicNomSearchIVUE(const ChaineFic& fileName, OSType fileType);
                 FicNomSearchIVUE(const FicNom& fileName);
                 FicNomSearchIVUE(const FicNomSearchIVUE& fileName);
+        FicNomSearchIVUE& operator=(const FicNomSearchIVUE& fileName);
   
         OSErr     Search();
         OSErr     SearchStrategy ();

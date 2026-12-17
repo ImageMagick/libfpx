@@ -67,7 +67,9 @@
 //  ---------
 
 #define kOneKilobyte 1024
+#ifdef macintosh
 static const short  unknownFolderMessageID[] = {203,1};
+#endif
   
   
 //  Types

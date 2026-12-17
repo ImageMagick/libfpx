@@ -309,7 +309,7 @@ FPXStatus PRIImage::SetCropRectangle (int x0, int y0, int x1, int y1)
 
   // Limit crop rectangle to the true dimension of the image
   int width, height;
-  if (GetTrueDimensions(&width, &height) != NOT_IMPLEMENTED) {
+  if (GetTrueDimensions(&width, &height) == FPX_OK) {
     if (x0 < 0)    x0 = 0;
     if (x1 > width)  x1 = width;
     if (y0 < 0)    y0 = 0;

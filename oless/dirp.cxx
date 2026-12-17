@@ -574,7 +574,7 @@ SCODE  CDirectory::FindEntry(
     SCODE sc = -1;
     SID sidPrev, sidFind;
     CDirEntry *pdePrev, *pdeFind;
-    int iCmp;
+    int iCmp = 0;
 
     //  Once we've found the right child, sidPrev will be that entry's parent
     //  in the child tree

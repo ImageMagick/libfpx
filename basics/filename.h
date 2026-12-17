@@ -60,6 +60,7 @@ class FicNom {
                 FicNom();
                 ~FicNom();
                 FicNom(const FicNom& fic);
+        FicNom& operator=(const FicNom& fic);
   #ifdef macintosh
                 FicNom(const FSSpec& specs);
   #endif
@@ -164,6 +165,15 @@ class FicNom {
 //  ------------------
 
   inline FicNom::~FicNom() { }
+
+  inline FicNom& FicNom::operator=(const FicNom& fic)
+  {
+    nom = fic.nom;
+    type = fic.type;
+    directory = fic.directory;
+    volume = fic.volume;
+    return *this;
+  }
 
   inline void FicNom::CopyToStr255 (Str255 fic) const
   

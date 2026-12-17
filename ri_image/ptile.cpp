@@ -1262,6 +1262,8 @@ FPXStatus PTile::Convolution (Pixel* pix, long srcWidth, long srcHeight, long qu
       writtenHeight = height - halfTileWidth;
       pt = rawPixels + (halfTileWidth * width) + halfTileWidth;
       break;
+    default:
+      return FPX_ERROR;
   }
 
   // Compute convolution : for the moment, 3 convolution algorithms are available

@@ -975,7 +975,7 @@ TSTDMETHODIMP CExposedDocFile::MoveElementTo(WCHAR const *pwcsName,
         sc = DfGetScode(pstmsrc->CopyTo(pstmdst, cb, NULL, NULL));
     }
     else
-        olChk(sc);
+        goto EH_Err;
 
     punkdst->Release();
 

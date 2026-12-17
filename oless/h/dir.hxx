@@ -140,6 +140,11 @@ public:
 private:
     inline BYTE  GetBitFlags() const;
     inline void  SetBitFlags(BYTE bValue, BYTE bMask);
+    inline void  ClearPadding()
+    {
+        for (unsigned int i = 0; i < CBDIRPAD; ++i)
+            _bpad[i] = 0;
+    }
 
     BYTE  _bpad[CBDIRPAD];  // do not remove, bad things will happen!
 };

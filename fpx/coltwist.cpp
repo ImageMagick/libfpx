@@ -289,7 +289,7 @@ void PColorTwist::ApplyToBuffer(unsigned char* buffer, long size)
   int c1, c2, c3;
   float alpha_scale;
   unsigned char *red_pixel,*green_pixel,*blue_pixel;
-  unsigned char *alpha_pixel;
+  unsigned char *alpha_pixel = buffer + 3;
   
   red_pixel   = buffer;
   green_pixel = buffer + 1;
@@ -379,7 +379,7 @@ void PColorTwist::ApplyRGBtoYCCLut(unsigned char* buffer, long size)
   int  rInt, gInt, bInt;     // PTCH_LUTCLIP - allow values > 255 from LUT
   float       alpha_scale;
   unsigned char   *red_pixel, *green_pixel, *blue_pixel;
-  unsigned char   *alpha_pixel;
+  unsigned char   *alpha_pixel = buffer + 3;
   
   red_pixel   = buffer;
   green_pixel = buffer + 1;

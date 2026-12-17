@@ -140,7 +140,7 @@ const BYTE CBSIGSTG_B2 = sizeof(SIGSTG_B2);
 STDAPI StgIsStorageFile(TCHAR const *pwcsName)
 {
     SCODE sc;
-    CFileILB* pilb;
+    CFileILB* pilb = NULL;
 
     olChk(ValidateNameW(pwcsName, CBMAXPATHCOMPLEN));
     olMem(pilb = new CFileILB(pwcsName, (DWORD)NULL, FALSE));

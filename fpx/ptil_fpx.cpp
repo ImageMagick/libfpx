@@ -214,7 +214,7 @@ FPXStatus PTileFlashPix::WriteRawTile (FPXCompressionOption   compressOption,
                                        unsigned int          dataLength,
                                        void*                  data)
 {
-  Boolean   wasLocked, ok;
+  Boolean   wasLocked, ok = true;
   FPXStatus   status = FPX_OK;
 
 

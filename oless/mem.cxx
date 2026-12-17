@@ -140,15 +140,17 @@ CoTaskMemRealloc( LPVOID pv, ULONG cb )
 
 STDMETHODIMP CAllocator::QueryInterface(REFIID iid, void **ppvObj)
 {
-    SCODE sc;
+    SCODE sc = S_OK;
 
     if (IsEqualIID(iid, IID_IMalloc) || IsEqualIID(iid, IID_IUnknown))
     {
         *ppvObj = (IMalloc *) this;
         //CAllocator::AddRef();
     }
-    else
+    else {
+        *ppvObj = NULL;
         sc = E_NOINTERFACE;
+    }
 
     return ResultFromScode(sc);
 }

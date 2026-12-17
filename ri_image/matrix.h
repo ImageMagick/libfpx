@@ -41,6 +41,7 @@
   struct CombinMat {
 
               CombinMat();
+              CombinMat(const CombinMat& combinMat);
         CombinMat&  operator =(const CombinMat& combinMat);
 
               // Apply color combinaison to a pixel

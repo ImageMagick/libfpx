@@ -440,6 +440,8 @@ STDMETHODIMP CExposedStream::CopyTo(IStream *pstm,
     BYTE *pb = NULL;
     BOOL fOverlap;
     ULONG ulBytesCopied = 0;
+    ULONG ulSrcCopyOffset;
+    ULONG ulDstCopyOffset;
 
     olLog(("%p::In  CExposedStream::CopyTo(%p, %lu, %p, %p)\n",
            this, pstm, ULIGetLow(cb), pcbRead, pcbWritten));
@@ -505,8 +507,8 @@ STDMETHODIMP CExposedStream::CopyTo(IStream *pstm,
     fOverlap = (ULIGetLow(uliDestOrig) > ulSrcOrig &&
                 ULIGetLow(uliDestOrig) < ulSrcOrig + ulCopySize);
 
-    ULONG ulSrcCopyOffset;
-    ULONG ulDstCopyOffset;
+    ulSrcCopyOffset = ulSrcOrig;
+    ulDstCopyOffset = ULIGetLow(uliDestOrig);
     if (fOverlap)
     {
         //  We're going to copy back to front, so determine the

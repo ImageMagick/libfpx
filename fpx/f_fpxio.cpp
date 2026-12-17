@@ -486,12 +486,13 @@ FPXStatus PFileFlashPixIO::OpenFile ()
     if (((PFlashPixFile*)filePtr)->GetImageContentProperty (PID_DefaultDisplUnit, &aProp))
       fileUnit = (FPXResolutionUnit)int32_t(*aProp);
 
-    float convertRatio;
+    float convertRatio = (float)25.4;
     switch (fileUnit) {
               case FPX_INCHES:    convertRatio = (float)25.4;   break;
               case FPX_METERS:    convertRatio = (float)1000.0;   break;
               case FPX_CENTIMETERS: convertRatio = (float)10.0;   break;
               case FPX_MILLIMETERS: convertRatio = (float)1.0;    break;
+              default: fileUnit = FPX_INCHES; break;
     }
 
     // Height (optionnal)
@@ -598,12 +599,13 @@ FPXStatus PFileFlashPixIO::CloseFile()
     err = FPX_FILE_WRITE_ERROR;
 
   // Compute the default size according to the resolution
-  float convertRatio;
+  float convertRatio = (float)25.4;
   switch (fileUnit) {
           case FPX_INCHES:    convertRatio = (float)25.4;   break;
           case FPX_METERS:    convertRatio = (float)1000.0;   break;
           case FPX_CENTIMETERS: convertRatio = (float)10.0;   break;
           case FPX_MILLIMETERS: convertRatio = (float)1.0;    break;
+          default: fileUnit = FPX_INCHES; break;
   }
   float widthInUnits  = (float)(width )/(resolution*convertRatio);
   float heightInUnits = (float)(height)/(resolution*convertRatio);

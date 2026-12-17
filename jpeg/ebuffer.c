@@ -91,7 +91,8 @@ long int num)
   long int i;
   unsigned char *mem_ptr,*buf_ptr;
 
-  for(i=0,mem_ptr=mem,buf_ptr=buf; i < num ;*mem_ptr++=*buf_ptr++);
+  for(i=0,mem_ptr=mem,buf_ptr=buf; i < num; i++)
+    *mem_ptr++ = *buf_ptr++;
 
 }
 

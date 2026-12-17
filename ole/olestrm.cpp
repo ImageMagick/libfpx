@@ -390,8 +390,13 @@ DWORD OLEStream::ReadVT(VARIANT * variant)
     case VT_I8:
     case VT_UI8:
     case VT_INT:
-    case VT_UINT:
-      return ReadVT_I8((LARGE_INTEGER *)&V_CY(variant));
+    case VT_UINT: {
+      LARGE_INTEGER value;
+      DWORD result = ReadVT_I8(&value);
+      if (result)
+        memcpy(&V_CY(variant), &value, sizeof(value));
+      return result;
+    }
     case VT_LPSTR:
 #ifdef _UNICODE
       return ReadVT_LPSTR((LPSTR *)&V_UI1REF(variant));
@@ -402,8 +407,13 @@ DWORD OLEStream::ReadVT(VARIANT * variant)
       return ReadVT_LPWSTR((WCHAR **)&V_BYREF(variant));
     case VT_BSTR:
       return ReadVT_LPWSTR((WCHAR **)&V_BYREF(variant));
-    case VT_FILETIME:
-      return ReadVT_FILETIME((FILETIME *)&V_CY(variant));
+    case VT_FILETIME: {
+      FILETIME value;
+      DWORD result = ReadVT_FILETIME(&value);
+      if (result)
+        memcpy(&V_CY(variant), &value, sizeof(value));
+      return result;
+    }
     case VT_BLOB:
       return ReadVT_BLOB((BLOB **)&V_BYREF(variant));
     case VT_STREAM:
@@ -1089,9 +1099,6 @@ DWORD OLEStream::ReadVT_VECTOR(DWORD dwType, VECTOR **ppVector)
     uint32_t tmpType;
     case VT_VARIANT:
     {
-      // Reset the memory
-      memset(pvector->pvar, 0, pvector->cElements * sizeof(VARIANT));
-
       // Read each element in the vector
       for ( i= 0; i < pvector->cElements; i++ ) {
 
@@ -1268,8 +1275,11 @@ DWORD OLEStream::WriteVT(VARIANT * variant)
     case VT_I8:
     case VT_UI8:
     case VT_INT:
-    case VT_UINT:
-      return WriteVT_I8((LARGE_INTEGER *)&V_CY(variant));
+    case VT_UINT: {
+      LARGE_INTEGER value;
+      memcpy(&value, &V_CY(variant), sizeof(value));
+      return WriteVT_I8(&value);
+    }
     case VT_LPSTR:
 #ifdef _UNICODE
       return WriteVT_LPSTR((LPSTR)V_UI1REF(variant));
@@ -1280,8 +1290,11 @@ DWORD OLEStream::WriteVT(VARIANT * variant)
       return WriteVT_LPWSTR((WCHAR *)V_BYREF(variant));
     case VT_BSTR:
       return WriteVT_LPWSTR((WCHAR *)V_BYREF(variant));
-    case VT_FILETIME:
-      return WriteVT_FILETIME((FILETIME *)&V_R8(variant));
+    case VT_FILETIME: {
+      FILETIME value;
+      memcpy(&value, &V_CY(variant), sizeof(value));
+      return WriteVT_FILETIME(&value);
+    }
     case VT_BLOB:
       return WriteVT_BLOB((BLOB *)V_BYREF(variant));
     case VT_STREAM:
@@ -2225,7 +2238,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
       }
 
       LARGE_INTEGER li;
-      li = *(LARGE_INTEGER *)&V_CY(variant);
+      memcpy(&li, &V_CY(variant), sizeof(li));
       sprintf(psz, "%ld%ld", (long)li.HighPart, (unsigned long)li.LowPart);
       break;
     case VT_UI8:
@@ -2235,7 +2248,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
         return FALSE;
       }
 
-      li = *(LARGE_INTEGER *)&V_CY(variant);
+      memcpy(&li, &V_CY(variant), sizeof(li));
       sprintf(psz, "%lu%lu", (long)li.HighPart, (unsigned long)li.LowPart);
       break;
     case VT_LPSTR:

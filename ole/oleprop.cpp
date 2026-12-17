@@ -176,7 +176,12 @@ OLEProperty::operator float() const   { return float(V_R4(&val)); }
 OLEProperty::operator double() const    { return double(V_R8(&val)); }
 OLEProperty::operator Boolean() const   { return (V_BOOL(&val) != 0); }
 OLEProperty::operator CY() const    { return CY(V_CY(&val)); }
-OLEProperty::operator FILETIME() const          { return *(FILETIME *)(&V_CY(&val)); }
+OLEProperty::operator FILETIME() const
+{
+  FILETIME result;
+  memcpy(&result, &V_CY(&val), sizeof(result));
+  return result;
+}
 
 OLEProperty::operator char*() const
 {
@@ -257,8 +262,12 @@ float&    OLEProperty::operator=(const float& v)    { Clear(); V_R4(&val) = v; r
 double&   OLEProperty::operator=(const double& v)   { Clear(); V_R8(&val) = v; return V_R8(&val); }
 Boolean&  OLEProperty::operator=(const Boolean& v)  { Clear(); V_BOOL(&val) = v; return (Boolean&)V_BOOL(&val); }
 CY&     OLEProperty::operator=(const CY& v)     { Clear(); V_CY(&val) = v; return V_CY(&val); }
-FILETIME& OLEProperty::operator=(const FILETIME& v) { Clear(); V_CY(&val) = *((CY *)&v); return *((FILETIME *)&V_CY(&val)); }
-// FILETIME&  OLEProperty::operator=(const FILETIME& v) { Clear(); *(FILETIME*)(V_CY(&val)) = v; return *(FILETIME*)(V_CY(&val)); }
+FILETIME OLEProperty::operator=(const FILETIME& v)
+{
+  Clear();
+  memcpy(&V_CY(&val), &v, sizeof(v));
+  return v;
+}
 
 // This function assigns LPSTR to the OLEProperty class through operator =
 void OLEProperty::operator=(const char * v)

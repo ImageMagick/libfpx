@@ -334,7 +334,7 @@ SCAN **ret_scan)
 
   if ((scan = DP_Parse_SOS(db_state, frame, huffman_tables_dc,
       huffman_tables_ac, quant_tables, &error_code))==NULL){
-    return(error_code);
+    return(error_code ? error_code : ERROR_DATA);
   }
 
   /* Check if huffman and quant. tables are ALREADY defined */
@@ -449,7 +449,7 @@ int interleave)
   int hsampling[4], vsampling[4];
   DECODER_STRUCT *decoderPtr = (DECODER_STRUCT *) decoder;
   int numb_huffman_tables;
-  int numb_quant_tables;
+  int numb_quant_tables = 0;
 
   for (i=0; i< 4; i++) {
     de_huffman_tables_dc[i] = NULL;

@@ -61,17 +61,24 @@ Chaine::Chaine()
 Chaine::Chaine(const Chaine& laChaine)
 
 {
-  long size = laChaine.Longueur()+1;
-  size = ((unsigned long) size > sizeof(Chaine) ? sizeof(Chaine) : size);
-  BlockMove(&laChaine,this,size);
+  lng = laChaine.lng;
+  BlockMove(laChaine.car,car,lng);
 }
 
+Chaine& Chaine::operator=(const Chaine& laChaine)
+{
+  lng = laChaine.lng;
+  BlockMove(laChaine.car,car,sizeof(car));
+  return *this;
+}
 
 Chaine::Chaine(const unsigned char *const pStr)
 
 {
-  BlockMove(pStr,this,*pStr+1);
-  car[*pStr] = '\0';
+  lng = *pStr;
+  BlockMove(pStr+1,car,lng);
+  if (lng < MAX_CHAINE)
+    car[lng] = '\0';
 }
 
 Chaine::Chaine(float reel, short nbDec)

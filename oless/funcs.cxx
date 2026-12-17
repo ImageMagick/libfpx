@@ -91,7 +91,7 @@ DFLAGS ModeToDFlags(DWORD const dwModeFlags)
 
 DWORD DFlagsToMode(DFLAGS const df)
 {
-    DWORD dwMode;
+    DWORD dwMode = STGM_READ;
 
     olDebugOut((DEB_ITRACE, "In  DFlagsToMode(%X)\n", df));
     if (P_READ(df))
@@ -340,14 +340,14 @@ SCODE CopyStreamToStream(CDirectStream *pstFrom,
                 pstTo->WriteAt(cbPos, pbBuffer, cbRead,
                                 (ULONG STACKBASED *)&cbWritten));
         if (cbRead != cbWritten)
-            olErr(EH_Err, STG_E_WRITEFAULT);
+            olErr(EH_pbBuffer, STG_E_WRITEFAULT);
         cbPos += cbWritten;
     }
-    delete pbBuffer;
+    delete [] pbBuffer;
     return S_OK;
 
 EH_pbBuffer:
-    delete pbBuffer;
+    delete [] pbBuffer;
 EH_Err:
     return sc;
 }

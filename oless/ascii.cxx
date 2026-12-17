@@ -287,7 +287,6 @@ STDMETHODIMP CExposedDocFile::OpenStorage(char const *pszName,
                                           DWORD reserved,
                                           IStorage **ppstg)
 {
-    SNBW snbw;
     SCODE sc;
     WCHAR wcsName[CWCSTORAGENAME];
     
@@ -296,11 +295,8 @@ STDMETHODIMP CExposedDocFile::OpenStorage(char const *pszName,
     _tbstowcs(wcsName, pszName, CWCSTORAGENAME);
     if (snbExclude)
         olChk(STG_E_INVALIDFUNCTION);
-    else
-        snbw = NULL;
-    sc = OpenStorage(wcsName, pstgPriority, grfMode, snbw,
+    sc = OpenStorage(wcsName, pstgPriority, grfMode, NULL,
         reserved, ppstg);
-    delete snbw;
 EH_Err:
     return ResultFromScode(sc);
 }

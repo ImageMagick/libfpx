@@ -73,6 +73,7 @@ public:
   Chaine(const CStringHolder& s);
   Chaine(const Chaine& laChaine);
   Chaine(const Chaine63& laChaine);
+  Chaine& operator=(const Chaine& laChaine);
   operator unsigned char*() const;
   operator long() const;
   operator float() const;
@@ -234,13 +235,13 @@ inline ChaineFic::ChaineFic()
 }
   
 inline ChaineFic::ChaineFic(const Str63 s63)
+  : Chaine(s63)
 {
-  BlockMove(s63,this,*s63+2); 
 }
   
 inline ChaineFic::ChaineFic(const Chaine& laChaine)
+  : Chaine(laChaine)
 {
-  BlockMove(&laChaine,this,laChaine.Longueur()+2);  
 }
   
 inline int operator== (const ChaineFic& s1, const ChaineFic& s2)

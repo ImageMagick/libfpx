@@ -1158,7 +1158,7 @@ char* strrep(const char* s1, const char *t1, const char *t2, char *s2)
   strcat(newstr, t2);
   newstr[ptr-s1 + strlen(t2)]= '\0';
   strcpy(s2, newstr);
-  delete newstr;
+  delete [] newstr;
 
   return s2;
 }
@@ -1361,7 +1361,7 @@ VECTOR* AllocVECTOR(long type, long elemCount)
 
     // If the subtype is VARIANT, use VARIANT *pvar
     case VT_VARIANT: {
-      pvec->pvar = new VARIANT [pvec->cElements];
+      pvec->pvar = new VARIANT [pvec->cElements]();
       if ( !pvec->pvar )
         return NULL;
       break;
@@ -1507,47 +1507,63 @@ VECTOR* DuplicateVECTOR(const VECTOR* pvector, long type)
 
     // If the subtype is VARIANT, use VARIANT *pvar
     case VT_VARIANT: {
-      memcpy(pvec->pvar, pvector->pvar, pvec->cElements * sizeof(VARIANT));
-
       // Copy the variable length elements in the vector
       for ( DWORD i = 0; i < pvec->cElements; i++ ) {
+        pvec->pvar[i] = pvector->pvar[i];
+        len = 1;
 
         // If variant type is vector, recursively duplicate vector
         if ( pvec->pvar[i].vt & VT_VECTOR ) {
 
           VECTOR *pv = (VECTOR *)V_BYREF(&pvector->pvar[i]);
+          V_BYREF(&pvec->pvar[i]) = NULL;
           len = VTtoVariant(&pvec->pvar[i], pv);
-          continue;
+        } else {
+          // Duplicate according to type in variant
+          switch(pvec->pvar[i].vt) {
+            case VT_LPSTR:
+              V_BYREF(&pvec->pvar[i]) = NULL;
+              len = VTtoVariant(&pvec->pvar[i], (char*)V_UI1REF(&pvector->pvar[i]));
+              break;
+
+            case VT_LPWSTR:
+              V_BYREF(&pvec->pvar[i]) = NULL;
+              len = VTtoVariant(&pvec->pvar[i], (LPWSTR)V_BYREF(&pvector->pvar[i]));
+              break;
+
+            case VT_BLOB:
+              V_BYREF(&pvec->pvar[i]) = NULL;
+              len = VTtoVariant(&pvec->pvar[i], (BLOB *)V_BYREF(&pvector->pvar[i]));
+              break;
+
+            case VT_CF:
+              V_BYREF(&pvec->pvar[i]) = NULL;
+              len = VTtoVariant(&pvec->pvar[i], (CLIPDATA *)V_BYREF(&pvector->pvar[i]));
+              break;
+
+            case VT_CLSID:
+              V_BYREF(&pvec->pvar[i]) = NULL;
+              len = VTtoVariant(&pvec->pvar[i], (CLSID *)V_BYREF(&pvector->pvar[i]));
+              break;
+          }
         }
 
-        // Duplicate according to type in variant
-        switch(pvec->pvar[i].vt)
-        {
-          case VT_LPSTR:
-            len = VTtoVariant(&pvec->pvar[i], (char*)V_UI1REF(&pvector->pvar[i]));
-            break;
-
-          case VT_LPWSTR:
-            len = VTtoVariant(&pvec->pvar[i], (LPWSTR)V_BYREF(&pvector->pvar[i]));
-            break;
-
-          case VT_BLOB:
-            len = VTtoVariant(&pvec->pvar[i], (BLOB *)V_BYREF(&pvector->pvar[i]));
-            break;
-
-          case VT_CF:
-            len = VTtoVariant(&pvec->pvar[i], (CLIPDATA *)V_BYREF(&pvector->pvar[i]));
-            break;
-
-          case VT_CLSID:
-            VTtoVariant(&pvec->pvar[i], (CLSID *)V_BYREF(&pvector->pvar[i]));
-            break;
-
-        }
-
-        if ( !len ) {
-          pvec->cElements = i - 1;
-          break;
+        if ( !len && !V_BYREF(&pvec->pvar[i]) ) {
+          for ( DWORD j = 0; j < i; j++ ) {
+            VARIANT* var = &pvec->pvar[j];
+            if ( var->vt & VT_VECTOR )
+              DeleteVECTOR((VECTOR *)V_BYREF(var), var->vt);
+            else if ( var->vt == VT_LPSTR )
+              delete [] (char *)V_BYREF(var);
+            else if ( var->vt == VT_LPWSTR )
+              delete [] (WCHAR *)V_BYREF(var);
+            else if ( var->vt == VT_BLOB )
+              DeleteBLOB((BLOB *)V_BYREF(var));
+            else if ( var->vt == VT_CF )
+              DeleteCF((CLIPDATA *)V_BYREF(var));
+          }
+          DeleteVECTOR(pvec, VT_VARIANT);
+          return NULL;
         }
       }
       break;

@@ -93,6 +93,7 @@ inline void CDirEntry::Init(MSENTRYFLAGS mse)
     msfAssert(mse <= 0xff);
     _mse = (BYTE) mse;
     _bflags = 0;
+    ClearPadding();
 
     _dfn.Set((WORD)0, (BYTE *)NULL);
     _sidLeftSib = _sidRightSib = _sidChild = NOSTREAM;

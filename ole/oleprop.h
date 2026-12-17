@@ -114,7 +114,7 @@
     virtual   double&     operator=(const double& v);
     virtual   Boolean&    operator=(const Boolean& v);
     virtual   CY&       operator=(const CY& v);
-    virtual   FILETIME&   operator=(const FILETIME& v);
+    virtual   FILETIME    operator=(const FILETIME& v);
     virtual   void      operator=(const char* v);
     virtual   void      operator=(const WCHAR* v);
     virtual   void      operator=(const BLOB* v);

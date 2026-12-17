@@ -79,7 +79,11 @@ FicNomSearchIVUE::FicNomSearchIVUE(const FicNomSearchIVUE& fileName) : FicNom(fi
 {
 }
 
-
+FicNomSearchIVUE& FicNomSearchIVUE::operator=(const FicNomSearchIVUE& fileName)
+{
+  FicNom::operator=(fileName);
+  return *this;
+}
 
 OSErr FicNomSearchIVUE::Search ()
 

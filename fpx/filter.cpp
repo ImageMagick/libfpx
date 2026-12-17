@@ -124,7 +124,7 @@ FPXStatus PTileFlashPix::ApplyFilter(FPXBaselineColorSpace colorSpace)
   ViewImage   *imageParam = fatherSubImage->fatherFile->imageParam;
   float     delta_A;
   int    h, w, nbTilesWidth, nbTilesHeight;
-  FPXStatus status;
+  FPXStatus status = FPX_OK;
 
 
   /*  Set the following filter parameters:
@@ -223,7 +223,7 @@ FPXStatus PTileFlashPix::UnsharpMask(filtParmS *FiltP)
   long  n, k;         // Counters
   double  g_width, beta;      // selected Gaussian width and boost factor
   double  delta_A;        // Change in acutance
-  double  maxBeta, total;     // intermediate values
+  double  maxBeta = 0, total;     // intermediate values
   long  kernelNum;        // Index of selected Gaussian kernel
 
   long  sum, pixVal;      // holders
@@ -353,12 +353,10 @@ FPXStatus PTileFlashPix::UnsharpMask(filtParmS *FiltP)
     if ((status = Convolve( srcComp[k], pad, &gLuts, dstComp[k])) != FPX_OK)
       goto RETURN;
 
-    unsigned char *padP, *tmpP, *dstP;
-    long      x, y,
-            padWid = (width + (2 * pad));     // Width of padded line in Pixels
+    unsigned char *tmpP, *dstP;
+    long x, y;
 
     for (y = 0; y < height; y++) {
-      padP = srcComp[k]  +(((y + pad) * padWid) * sizeof( Pixel)) + (pad * sizeof( Pixel));
       tmpP = tempcomp[k] + ((y * width)         * sizeof( Pixel));
       dstP = dstComp[k]  + ((y * width)         * sizeof( Pixel));
 
@@ -366,7 +364,6 @@ FPXStatus PTileFlashPix::UnsharpMask(filtParmS *FiltP)
         pixVal = (long)*tmpP;
         sum = pixVal + (long)(beta*(double)(pixVal - (long)*dstP) + 0.5);
         *dstP = (unsigned char)CLAMP(sum, 0, 255);
-        padP += sizeof( Pixel);
         tmpP += sizeof( Pixel);
         dstP += sizeof( Pixel);
       }
@@ -696,6 +693,7 @@ FPXStatus PTileFlashPix::InitPackedLuts(double *kernel, long n)
       case 0: lut = luts->lut0; break;
       case 1: lut = luts->lut1; break;
       case 2: lut = luts->lut2; break;
+      default: return FPX_COLOR_CONVERSION_ERROR;
     }
 
     /* check k1, k2, k3 to avoid overflow in 10-bit fields */

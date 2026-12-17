@@ -49,6 +49,8 @@ typedef const WCHAR* LPCWSTR;
 
 #if defined(HAVE_WCHAR_H)
 #  include <wchar.h>
+#  undef wcschr
+#  undef wcsrchr
 #  define wcsatol  fpx_wcsatol
 #  define wcsatoi  fpx_wcsatoi
 #  define wcscat   fpx_wcscat

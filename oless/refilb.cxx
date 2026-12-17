@@ -277,7 +277,8 @@ STDMETHODIMP CFileILB::Stat(STATSTG FAR *pstatstg, DWORD grfStatFlag)
     if ((grfStatFlag & STATFLAG_NONAME) == 0)
     {
          char pchTemp[_MAX_PATH+1];
-        _fullpath(pchTemp, _pszName, _MAX_PATH+1);
+        if (!_fullpath(pchTemp, _pszName, _MAX_PATH+1))
+            return ResultFromScode(STG_E_PATHNOTFOUND);
         pstatstg->pwcsName = new TCHAR[strlen(pchTemp)+1];
         STOT(pchTemp, pstatstg->pwcsName, strlen(pchTemp)+1);
     }
@@ -295,7 +296,7 @@ STDMETHODIMP CFileILB::Stat(STATSTG FAR *pstatstg, DWORD grfStatFlag)
 
     struct _stat buf;
     int result = _stat(_pszName, &buf);
-    if (!result)  // fill in zeros
+    if (result != 0)  // fill in zeros
     {
         pstatstg->atime.dwLowDateTime = 0;
         pstatstg->mtime.dwLowDateTime = 0;

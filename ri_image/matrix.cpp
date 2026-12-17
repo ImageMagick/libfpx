@@ -50,6 +50,11 @@ CombinMat::CombinMat()
   }
 }
 
+CombinMat::CombinMat(const CombinMat& combinMat)
+{
+  *this = combinMat;
+}
+
 CombinMat& CombinMat::operator =(const CombinMat& combinMat)
 
 {
