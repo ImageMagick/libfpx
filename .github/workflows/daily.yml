@@ -124,3 +124,48 @@ jobs:
               fi
               make install CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS"
             '
+
+  build_macos:
+    name: macOS ${{ matrix.architecture }} (clang)
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: x64
+            runner: macos-15-intel
+          - architecture: arm64
+            runner: macos-15
+
+    env:
+      CC: clang
+      CXX: clang++
+      CFLAGS: -O2 -Wall -Wextra -Werror
+      CXXFLAGS: -O2 -Wall -Wextra -Werror
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: brew install autoconf automake libtool
+
+      - name: Configure Libfpx
+        run: |
+          LIBTOOLIZE=glibtoolize autoreconf -fiv
+          CFLAGS=-O2 CXXFLAGS=-O2 ./configure --prefix="$RUNNER_TEMP/libfpx" || { cat config.log; exit 1; }
+
+      - name: Build Libfpx
+        run: make CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS"
+
+      - name: Test Libfpx
+        run: |
+          if ! make check CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS"; then
+            if [ -f test-suite.log ]; then cat test-suite.log; fi
+            exit 1
+          fi
+
+      - name: Install Libfpx
+        run: make install CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS"
