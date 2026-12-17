@@ -12,6 +12,10 @@
 //  Functions:  
 //
 //----------------------------------------------------------------------------
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+
 #ifdef _MSC_VER
 #define INITGUID
 #endif
@@ -31,7 +35,11 @@
 #undef INITGUID
 #endif
 
+#ifdef _WIN32
 #include "refilb.hxx"
+#else
+#include "../../h/refilb.hxx"
+#endif
 
 #ifndef _WIN32 
 #include <unistd.h>
@@ -77,7 +85,7 @@ error(int code, const char *fmt, ...)
 {
     va_list args;
     
-    args = va_start(args, fmt);
+    va_start(args, fmt);
     fprintf(stderr, "** Fatal error **: ");
     vfprintf(stderr, fmt, args);    
     va_end(args);
@@ -641,7 +649,8 @@ SCODE t_stream(BOOL fTestStorage, BOOL fCreate=1)
             error(EXIT_BADSC, "Wrong reference count - %lu\n", ul);
         if ((ul = pstg3->Release())!=0)
             error(EXIT_BADSC, "Wrong reference count - %lu\n", ul);
-        if (pilb && (0 != pilb->Release()) );
+        if (pilb && pilb->Release() != 0)
+            error(EXIT_BADSC, "Wrong ILockBytes reference count\n");
         return sc;
     }
     
@@ -836,7 +845,7 @@ int main(int argc, char** argv)
     exit(0);
     
 EH_Err:
-    printf("Tests failed with error %lX\n",sc);
+    printf("Tests failed with error %lX\n", (unsigned long)sc);
     exit(EXIT_BADSC);
     return 0;
 }

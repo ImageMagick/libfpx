@@ -276,11 +276,12 @@ STDMETHODIMP CFileILB::Stat(STATSTG FAR *pstatstg, DWORD grfStatFlag)
 
     if ((grfStatFlag & STATFLAG_NONAME) == 0)
     {
-         char pchTemp[_MAX_PATH+1];
-        if (!_fullpath(pchTemp, _pszName, _MAX_PATH+1))
+        char *pchTemp = _fullpath(NULL, _pszName, 0);
+        if (!pchTemp)
             return ResultFromScode(STG_E_PATHNOTFOUND);
         pstatstg->pwcsName = new TCHAR[strlen(pchTemp)+1];
         STOT(pchTemp, pstatstg->pwcsName, strlen(pchTemp)+1);
+        free(pchTemp);
     }
 
     pstatstg->type = STGTY_LOCKBYTES;

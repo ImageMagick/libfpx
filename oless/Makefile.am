@@ -159,7 +159,6 @@ EXTRA_DIST = \
 	test/reftest/makefile.msc \
 	test/reftest/refilb.cxx \
 	test/reftest/refilb.hxx \
-	test/reftest/reftest.cxx \
 	test/reftest/time.cxx \
 	test/reftest/time.hxx \
 	test/stgdrt/depend.gcc \
