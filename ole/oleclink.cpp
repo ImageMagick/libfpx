@@ -282,7 +282,7 @@ OLECustomLink::OLECustomLink(OLEStorage* initialStorage)
   linkedFile    = NULL;
   
   // Allocate local variables
-  FPXCustomLink   customLinkDescriptor;       // The structure containing the properties
+  FPXCustomLink   customLinkDescriptor = FPXCustomLink(); // The structure containing the properties
   OLEPropertySet*   customLinkPropertySet = NULL;   // Custom Link property set handle
 
   // Name of the Custom Link property set
@@ -292,10 +292,8 @@ OLECustomLink::OLECustomLink(OLEStorage* initialStorage)
   // Open and read the Custom Link property set
   GUID customLinkGuid = ID_LocalFileMoniker;
   if (initialStorage->OpenPropertySet (customLinkGuid, customLinkName, &customLinkPropertySet, OLE_READWRITE_MODE)) {
-    if (customLinkPropertySet->Revert()) {
-      // Read the data from the property set (update the property set record and resolve the OLE Moniker if any)
-      GetCustomLinkPropertySet (customLinkPropertySet, &customLinkDescriptor);
-    } else {
+    if (!customLinkPropertySet->Revert() ||
+        !GetCustomLinkPropertySet (customLinkPropertySet, &customLinkDescriptor)) {
       // If error when reading, delete the property set record
       delete customLinkPropertySet;
       customLinkPropertySet = NULL;

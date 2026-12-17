@@ -110,7 +110,7 @@ SCODE t_create(BOOL fTestStorage)
     {
        printf("Testing Create ILB\n");
 
-       pilb = new CFileILB(ocsDRT, (DWORD)NULL);
+       pilb = new CFileILB(ocsDRT, 0);
        if (pilb == NULL)
            error(EXIT_BADSC, "Unable to allocate an ILockBytes\n");
        
@@ -160,7 +160,7 @@ SCODE t_open(BOOL fTestStorage)
     if (!fTestStorage)
     {
        printf("Testing Open ILB\n");
-       pilb = new CFileILB(ocsDRT, (DWORD)NULL);
+       pilb = new CFileILB(ocsDRT, 0);
        if (pilb == NULL)
     error(EXIT_BADSC, "Unable to allocate an ILockBytes\n");
        
@@ -249,7 +249,7 @@ SCODE t_addref(BOOL fTestStorage)
     if (!fTestStorage)
     {
     printf("Testing Addref ILB\n");
-        pilb = new CFileILB(ocsDRT, (DWORD)NULL);
+        pilb = new CFileILB(ocsDRT, 0);
         if (pilb == NULL)
             error(EXIT_BADSC, "Unable to allocate an ILockBytes\n");
         
@@ -303,7 +303,7 @@ SCODE t_dmodify(BOOL fTestStorage)
     if (!fTestStorage)
     {
     printf("Testing Modify ILB\n");
-        pilb = new CFileILB(ocsDRT, (DWORD)NULL);
+        pilb = new CFileILB(ocsDRT, 0);
         if (pilb == NULL)
             error(EXIT_BADSC, "Unable to allocate an ILockBytes\n");
   
@@ -434,7 +434,7 @@ SCODE t_dmodify(BOOL fTestStorage)
     
     if (!fTestStorage)
     {
-        pilb = new CFileILB((TCHAR*)NULL, (DWORD)NULL);
+        pilb = new CFileILB((TCHAR*)NULL, 0);
         if (pilb == NULL)
             error(EXIT_BADSC, "Unable to allocate an ILockBytes\n");
   
@@ -516,7 +516,7 @@ SCODE t_stat(BOOL fTestStorage)
     if (!fTestStorage)
     { 
     printf("Testing Stat ILB\n");
-        pilb = new CFileILB(ocsDRT, (DWORD)NULL);
+        pilb = new CFileILB(ocsDRT, 0);
         if (pilb == NULL)
             error(EXIT_BADSC, "Unable to allocate an ILockBytes\n");
   
@@ -595,7 +595,7 @@ SCODE t_stream(BOOL fTestStorage, BOOL fCreate=1)
         if (!fTestStorage)
         {
             printf("Testing streams for ILB\n");
-            pilb = new CFileILB(ocsDRT, (DWORD)NULL);
+            pilb = new CFileILB(ocsDRT, 0);
             if (pilb == NULL)
                 error(EXIT_BADSC, "Unable to allocate an ILockBytes\n");
         
@@ -656,7 +656,7 @@ SCODE t_stream(BOOL fTestStorage, BOOL fCreate=1)
     
     if (!fTestStorage)
     {
-        pilb = new CFileILB(ocsDRT, (DWORD)NULL);
+        pilb = new CFileILB(ocsDRT, 0);
         if (pilb == NULL)
             error(EXIT_BADSC, "Unable to allocate an ILockBytes\n");
         

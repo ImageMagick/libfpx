@@ -542,6 +542,7 @@ int interleave)
 
   } else { /* default case ... should never go here */
     if (error_code) return(error_code);
+    return(error_code=ERROR_DATA);
   }
 
   while ((marker = DP_Get_Next_Marker(db_state)) != MARKER_END_FILE) {

@@ -434,7 +434,7 @@ SCODE CDirectStream::SetSize(ULONG cbNewSize)
     CMStream *pms = _stmh.GetMS();
     msfAssert(sid <= MAXREGSID);
     CDirectory *pdir = pms->GetDir();
-    SECT sectOldStart;
+    SECT sectOldStart = ENDOFCHAIN;
     
     if (_ulSize == cbNewSize)
     {

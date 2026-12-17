@@ -908,7 +908,7 @@ TSTDMETHODIMP CExposedDocFile::MoveElementTo(WCHAR const *pwcsName,
 
     sc = OpenStorage(pwcsName, (IStorage*)NULL,
                      STGM_DIRECT| STGM_READ| STGM_SHARE_EXCLUSIVE,
-                     (SNBW)NULL, (DWORD)NULL, &pstgsrc);
+                     (SNBW)NULL, 0, &pstgsrc);
 
     if (SUCCEEDED(sc))
     {
@@ -950,7 +950,7 @@ TSTDMETHODIMP CExposedDocFile::MoveElementTo(WCHAR const *pwcsName,
         IStream *pstmsrc, *pstmdst;
         olChk(OpenStream(pwcsName, (void *)NULL,
                          STGM_DIRECT | STGM_READ | STGM_SHARE_EXCLUSIVE,
-                         (DWORD)NULL, &pstmsrc));
+                         0, &pstmsrc));
 
         //  It's a stream
         punksrc = pstmsrc;
@@ -1573,7 +1573,7 @@ SCODE CExposedDocFile::CreateExposedStream( CDfName const *pdfnName,
     SetDirty();
     olMemTo(EH_pst, pstExp = new CExposedStream());
     olChkTo(EH_pstExp, pstExp->Init(pstDirect, this,
-                                    df, pdfnName, (ULONG)NULL));
+                                    df, pdfnName, 0));
     *ppStream = pstExp;
     return S_OK;
 
@@ -1622,7 +1622,7 @@ SCODE CExposedDocFile::GetExposedStream( CDfName const *pdfnName,
 
     olMemTo(EH_pst, pstExp = new CExposedStream());
     olChkTo(EH_pstExp, pstExp->Init(pstDirect, this,
-                                    df, pdfnName, (ULONG)NULL));
+                                    df, pdfnName, 0));
     *ppStream = pstExp;
     return S_OK;
 

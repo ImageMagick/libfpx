@@ -143,7 +143,7 @@ STDAPI StgIsStorageFile(TCHAR const *pwcsName)
     CFileILB* pilb = NULL;
 
     olChk(ValidateNameW(pwcsName, CBMAXPATHCOMPLEN));
-    olMem(pilb = new CFileILB(pwcsName, (DWORD)NULL, FALSE));
+    olMem(pilb = new CFileILB(pwcsName, 0, FALSE));
     olChk(pilb->Open(STGM_READ));
     sc = GetScode( StgIsStorageILockBytes(pilb) );
 
