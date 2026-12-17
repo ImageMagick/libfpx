@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <limits.h>
 #include "jpegconf.h"
 
 #include "ejpeg.h"
@@ -419,8 +420,12 @@ long *hdrBufferUsed      /* upon return shows the amount of
   ENCODER_STRUCT *jpg = (ENCODER_STRUCT *)encoder;
 
   if(jpg != NULL ){
+    int status;
 
-    JPEGEncodeTileInit(
+    if (hdrBuffer == NULL || hdrBufferUsed == NULL || hdrBufferSize < 0)
+      return eJPEG_MEMORY_ERROR;
+    *hdrBufferUsed = 0;
+    status = JPEGEncodeTileInit(
         NULL,
         jpg->xPixels,
         jpg->yPixels,
@@ -442,7 +447,7 @@ long *hdrBufferUsed      /* upon return shows the amount of
         hdrBufferSize,
         hdrBufferUsed);
 
-    return(eJPEG_NO_ERROR);
+    return status ? eJPEG_MEMORY_ERROR : eJPEG_NO_ERROR;
   }
   else
     return(eJPEG_INVALID_ENCODER);
@@ -460,18 +465,16 @@ void *encoder   /* same value returned by eJPEG_Init */
   ENCODER_STRUCT *jpg = (ENCODER_STRUCT *)encoder;
 
   ret = eJPEG_CreateHeader(encoder, HDR_BUFF_SIZE, tempBuf, &size);
-  size_minus_eoi = size-2;
-
   if(ret)
     return(ret);
 
+  size_minus_eoi = size-2;
   if(jpg != NULL ){
-    jpg->headerBytes = size_minus_eoi;
     jpg->header = (unsigned char *) FPX_malloc(size);
-    if (memcpy(jpg->header, tempBuf, (size_t) size_minus_eoi))
-      ret = eJPEG_NO_ERROR;
-    else
-      ret = eJPEG_MEMORY_ERROR;
+    if (jpg->header == NULL)
+      return eJPEG_MEMORY_ERROR;
+    jpg->headerBytes = size_minus_eoi;
+    memcpy(jpg->header, tempBuf, (size_t) size_minus_eoi);
 
   }
 
@@ -488,18 +491,25 @@ size_t outbuf_size  /* size of the output buffer */
 {
   int check;
   long finalSize = -1;
-  size_t inBufSize;
+  size_t inBufSize, available;
   long offset;
   ENCODER_STRUCT *jpg = (ENCODER_STRUCT *)encoder;
 
-  if(jpg != NULL ){
-    inBufSize = jpg->xPixels * jpg->yPixels * jpg->bytes;
+  if(jpg != NULL && jpg->scratch != NULL && inbuf != NULL && outbuf != NULL){
+    inBufSize = (size_t)jpg->xPixels * jpg->yPixels * jpg->bytes;
+
+    if (jpg->headerBytes < 0 ||
+        (jpg->headerBytes && (jpg->headerBytes < 2 ||
+         (size_t)jpg->headerBytes > outbuf_size)))
+      return -1;
+    offset = jpg->headerBytes ? jpg->headerBytes - 2 : 0;
+    available = outbuf_size - (size_t)offset;
+    if (available > (size_t)(LONG_MAX - offset))
+      available = (size_t)(LONG_MAX - offset);
 
     /* initialize output buffer to input buffer (needed for
      no color rotation, no subsample case)
   */
-    if (inBufSize < outbuf_size) 
-      return (-1);
     memcpy(jpg->scratch, inbuf, inBufSize);
 
     /* decide whether or not we need to subsample and/or YCrCb */
@@ -564,7 +574,6 @@ size_t outbuf_size  /* size of the output buffer */
       }
     }
     jpg->tile_data.data = jpg->scratch;
-    offset = (jpg->headerBytes != 0) ? -2 : 0;
 
     /* jpg->headerBytes != 0 means that header & entropy data are 
      in the same jfif bitstream, so the EOI-SOI markers at the 
@@ -577,8 +586,8 @@ size_t outbuf_size  /* size of the output buffer */
         jpg->CompDCHuffIdent,
         jpg->CompACHuffIdent,
         jpg->CompQuantIdent,
-        outbuf + jpg->headerBytes + offset,
-        jpg->xPixels * jpg->yPixels * jpg->bytes,
+        outbuf + offset,
+        (long)available,
         &finalSize);
     switch(check) {
     case 0:

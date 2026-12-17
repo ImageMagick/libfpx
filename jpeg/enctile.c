@@ -1494,7 +1494,7 @@ long *header_bytes)
 
   EB_End(header_bytes);
 
-  return(0);
+  return (*header_bytes < 0) ? EJPEG_ERROR_MEM : 0;
 }
 
 /*
@@ -1517,7 +1517,8 @@ long int *compr_size)
   components  = tile_data->components;
 
   EB_Init(out_buf, out_buf_size);
-  EP_Begin();
+  if (EP_Begin())
+    return(EJPEG_ERROR_MEM);
   EP_Write_SOI();  /* Abbreviated format for compressed image data */
   if (EP_Write_SOF((int)width,(int)height,
       tile_data->Hsamp,tile_data->Vsamp,(int)(components),
@@ -1533,5 +1534,5 @@ long int *compr_size)
   EP_Write_EOI();
   EP_End();
   EB_End(compr_size);
-  return(0);
+  return (*compr_size < 0) ? EJPEG_ERROR_MEM : 0;
 }

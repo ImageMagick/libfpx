@@ -28,6 +28,17 @@ unsigned char eb_byte;      /* current output byte to be inserted into buffer */
 int eb_nbits;               /* # bits available in *eb_ptr */
 unsigned char *eb_end_ptr, *eb_start_ptr;
 long int eb_byte_count;
+static int eb_error;
+
+static int EB_Write_Byte(unsigned char value)
+{
+  if (eb_error || eb_ptr == eb_end_ptr) {
+    eb_error = 1;
+    return -1;
+  }
+  *eb_ptr++ = value;
+  return 0;
+}
 
 void EB_Init(unsigned char *buf, /* output buffer */
 long int buf_size)
@@ -37,6 +48,7 @@ long int buf_size)
   eb_byte = 0;
   eb_nbits = 8;
   eb_byte_count = 0;
+  eb_error = 0;
 }
 
 void EB_Clear(unsigned char *buf, /* output buffer */
@@ -49,6 +61,7 @@ long int buf_size)
     eb_byte = 0;
   eb_nbits = 8;
   eb_byte_count = 0;
+  eb_error = 0;
 }
 
 void EB_Write_Bits_Init(unsigned char *buf, /* compressed bitstream buffer */
@@ -59,6 +72,7 @@ long int buf_size)
   eb_byte = 0;
   eb_nbits = 8;
   eb_byte_count = 0;
+  eb_error = 0;
 }
 
 void EB_Write_Bytes(unsigned char *data,
@@ -69,12 +83,15 @@ int size)
 
   /* byte-align previous bits if any */
   if (eb_nbits < 8) {
-    *eb_ptr++ = eb_byte; 
+    if (EB_Write_Byte(eb_byte))
+      return;
     eb_byte_count++;
-    if (eb_byte == 0xff) *eb_ptr++ = 0x00; /* byte stuffing */
+    if (eb_byte == 0xff && EB_Write_Byte(0x00))
+      return; /* byte stuffing */
   }
   for (i=0, ptr=data; i < size ;i++) {
-    *eb_ptr++ = *ptr++;
+    if (EB_Write_Byte(*ptr++))
+      return;
   }
 }
 
@@ -99,13 +116,13 @@ long int num)
 /* calculates the actual number of bytes written into output buffer */
 void EB_End(long int *bytes)
 {
-  *bytes = (long)(eb_ptr - eb_start_ptr);
+  *bytes = eb_error ? -1 : (long)(eb_ptr - eb_start_ptr);
 }
 
 /* calculates the actual number of bytes written into output buffer */
 void EB_Write_Bits_End(long int *bytes)
 {
-  *bytes = eb_ptr - eb_start_ptr;
+  *bytes = eb_error ? -1 : (long)(eb_ptr - eb_start_ptr);
 }
 
 /*
@@ -116,25 +133,24 @@ void EB_Write_Bits_End(long int *bytes)
 int EB_Write_Bits(int val,
 int nbits)
 {
+  if (eb_error)
+    return -1;
+
   while (nbits > eb_nbits) {
+    unsigned char byte;
     eb_byte_count++;
     /* extract eb_nbits from val and insert into current byte */
     nbits -= eb_nbits;
-    if ((*eb_ptr++ = eb_byte | ((val >> nbits) & ((1 << eb_nbits)-1)))
-        == 0xff) {
-      *eb_ptr++ = 0x00;    /* Stuff byte */
+    byte = eb_byte | ((val >> nbits) & ((1 << eb_nbits)-1));
+    if (EB_Write_Byte(byte))
+      return -1;
+    if (byte == 0xff) {
+      if (EB_Write_Byte(0x00))    /* Stuff byte */
+        return -1;
       eb_byte_count++;
     }
     eb_byte = 0;
     eb_nbits = 8;
-    if (eb_ptr >= eb_end_ptr) {
-#ifdef UNIX
-      fprintf(stderr,
-          "\n warning: insufficient buffer capacity (eb_ptr=%ld eb_byte_count=%d)\n",
-          eb_ptr,eb_byte_count);
-#endif /* UNIX */
-      return(-1);
-    }
   }
   /* Now insert nbits (nbits <= eb_nbits) of val into current byte */
   eb_nbits -= nbits;

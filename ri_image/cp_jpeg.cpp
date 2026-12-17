@@ -284,13 +284,14 @@ int PCompressorJPEG::Compress(unsigned char * uncompressedData,
     return eJPEG_MEMORY_ERROR; 
     
   // Perform JPEG compression
-  *sizeCompressed = eJPEG_EncodeTile(pEncoder, uncompressedData, dataBuffer, buflen); 
+  *sizeCompressed = eJPEG_EncodeTile(pEncoder, uncompressedData, dataBuffer,
+                                     buflen + DEFAULTJPEGHEADERSIZE);
 
   // Set the compressed data buffer
   *pcompressedData = dataBuffer; 
   
   if ( *sizeCompressed <= 0)  
-    status = eJPEG_MEMORY_ERROR;    // CHG_FILE_ERR - inBuf was < outBuf in size
+    status = eJPEG_MEMORY_ERROR;
     
   return status;
 }
