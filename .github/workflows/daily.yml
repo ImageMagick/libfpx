@@ -1,0 +1,77 @@
+on:
+  workflow_dispatch:
+  schedule:
+  - cron: '0 6 * * *'
+  push:
+    branches:
+    - main
+    paths:
+    - .github/workflows/daily.yml
+  pull_request:
+    branches:
+    - main
+    paths:
+    - .github/workflows/daily.yml
+
+permissions:
+  contents: read
+
+name: Daily
+jobs:
+  build_linux:
+    name: Linux ${{ matrix.architecture }} (${{ matrix.compiler }})
+    container:
+      image: ubuntu:22.04
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [ x64, arm64 ]
+        compiler: [ gcc, clang ]
+        include:
+          - architecture: x64
+            runner: ubuntu-24.04
+          - architecture: arm64
+            runner: ubuntu-24.04-arm
+          - compiler: gcc
+            cxx_compiler: g++
+            packages: gcc g++
+          - compiler: clang
+            cxx_compiler: clang++
+            packages: clang
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          set -e
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y autoconf git libtool locales make pkg-config ${{ matrix.packages }}
+
+      - name: Configure Libfpx
+        env:
+          CC: ${{ matrix.compiler }}
+          CXX: ${{ matrix.cxx_compiler }}
+          CFLAGS: -O2 -Wall -Wextra -Werror
+          CXXFLAGS: -O2 -Wall -Wextra -Werror
+        run: |
+          autoreconf -fiv
+          ./configure
+
+      - name: Build Libfpx
+        run: make
+
+      - name: Test Libfpx
+        run: |
+          if ! make check; then
+            if [ -f test-suite.log ]; then cat test-suite.log; fi
+            exit 1
+          fi
+
+      - name: Install Libfpx
+        run: make install
