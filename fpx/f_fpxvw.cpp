@@ -629,7 +629,7 @@ HRESULT StringFromCLSID(REFCLSID clsid, LPOLESTR FAR* lplpsz)
     WORD  Data5 = clsid.Data4[2]<<8 & clsid.Data4[3];
     DWORD Data6 = clsid.Data4[4]<<24 & clsid.Data4[5]<<16 & clsid.Data4[6]<<8 & clsid.Data4[7];
 
-    sprintf(lpsz, "{%08x-%04x-%04x-%04x-%04x%08x}", (unsigned int) clsid.Data1, clsid.Data2,
+    snprintf(lpsz, sizeof(lpsz), "{%08x-%04x-%04x-%04x-%04x%08x}", (unsigned int) clsid.Data1, clsid.Data2,
             clsid.Data3, Data4, Data5, (unsigned int) Data6);
     INIT_OLESTR(*lplpsz, lpsz);
     return S_OK;

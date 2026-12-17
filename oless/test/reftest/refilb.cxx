@@ -46,9 +46,7 @@ static int filenum = 0;
 char * GetTempFileName(void)
 {
     char *psz = new char[_MAX_PATH +1];
-    strcpy(psz, "dft");
-
-    _itoa(filenum, psz + 3, 10);
+    snprintf(psz, _MAX_PATH + 1, "dft%d", filenum);
     filenum++;
     return psz;
 }

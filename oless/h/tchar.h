@@ -77,7 +77,9 @@ typedef TCHAR OLECHAR, *LPOLECHAR, *LPOLESTR;
 #define _tcslen   strlen
 #define _tcsnicmp _strnicmp
 #define _tcscat   strcat
+#ifdef _WIN32
 #define _itot     _itoa
+#endif
 #define _T(str)   str
 
 #ifdef _WIN32
@@ -164,13 +166,8 @@ typedef TCHAR OLECHAR, *LPOLECHAR, *LPOLESTR;
 #endif /* _WIN32 */
 
 #ifndef _MSC_VER
-#include <assert.h>   
-inline void  _itoa(int v, char* string, int radix)
-{
-  if (radix!=10) assert(FALSE);  /* only handle base 10 */
-  sprintf(string, "%d", v);
-}
-#endif /* _MSC_VER */
+#include <assert.h>
+#endif
 
 #endif  /* #ifndef __TCHAR_DEFINED */
 

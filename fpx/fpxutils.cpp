@@ -54,92 +54,92 @@
 void  GetSummaryInfoName  (char * buffer)
 {
   if (buffer)
-    sprintf (buffer, FMT_SummaryInfoName, StreamPrefix);
+    snprintf (buffer, 33, FMT_SummaryInfoName, StreamPrefix);
 }
 
 void  GetImageContentName  (char * buffer)
 {
   if (buffer)
-    sprintf (buffer, FMT_ImageContentName, StreamPrefix);
+    snprintf (buffer, 33, FMT_ImageContentName, StreamPrefix);
 }
 
 void  GetImageInfoName  (char * buffer)
 {
   if (buffer)
-    sprintf (buffer, FMT_ImageInfoName, StreamPrefix);
+    snprintf (buffer, 33, FMT_ImageInfoName, StreamPrefix);
 }
 
 void  GetResolutionName (char * buffer, unsigned long resNum)
 {
   if (buffer)
-    sprintf (buffer, FMT_ResolutionName, (int) resNum);
+    snprintf (buffer, 33, FMT_ResolutionName, (int) resNum);
 }
 
 void  GetSubImageHdrName (char * buffer, unsigned long imgNum)
 {
   if (buffer)
-    sprintf (buffer, FMT_SubImageHdrName, (int) imgNum);
+    snprintf (buffer, 33, FMT_SubImageHdrName, (int) imgNum);
 }
 
 void  GetSubImageDataName (char * buffer, unsigned long imgNum)
 {
   if (buffer)
-    sprintf (buffer, FMT_SubImageDataName, (int) imgNum);
+    snprintf (buffer, 33, FMT_SubImageDataName, (int) imgNum);
 }
 
 void  GetSupportDataName (char * buffer, unsigned long imgNum)
 {
   if (buffer)
-    sprintf (buffer, FMT_SupportDataName, (int) imgNum);
+    snprintf (buffer, 33, FMT_SupportDataName, (int) imgNum);
 }
 
 void  GetICCProfileName (char * buffer, unsigned short imgNum)
 {
   if (buffer)
-    sprintf (buffer, FMT_ICCProfiles, imgNum);
+    snprintf (buffer, 33, FMT_ICCProfiles, imgNum);
 }
 
 void  GetCustomLinkName  (char * buffer)
 {
   if (buffer)
-    sprintf (buffer, FMT_CustomLink, StreamPrefix);
+    snprintf (buffer, 33, FMT_CustomLink, StreamPrefix);
 }
 
 void  GetGlobalInfoName (char * buffer)
 {
   if (buffer)
-    sprintf (buffer, FMT_GlobalInfo, StreamPrefix);
+    snprintf (buffer, 33, FMT_GlobalInfo, StreamPrefix);
 }
 
 void  GetImageDescName  (char * buffer, unsigned long index)
 {
   if (buffer)
-    sprintf (buffer, FMT_ImageDescription, StreamPrefix, (int) index);
+    snprintf (buffer, 33, FMT_ImageDescription, StreamPrefix, (int) index);
 }
 
 void  GetImageStoreName (char * buffer, unsigned long index)
 {
   if (buffer)
-    sprintf (buffer, FMT_ImageStore, (int) index);
+    snprintf (buffer, 33, FMT_ImageStore, (int) index);
 }
 
 void  GetTransformName  (char * buffer, unsigned long index)
 {
   if (buffer)
-    sprintf (buffer, FMT_Transform, StreamPrefix, (int) index);
+    snprintf (buffer, 33, FMT_Transform, StreamPrefix, (int) index);
 }
 
 void  GetOperationName  (char * buffer, unsigned long index)
 {
   if (buffer)
-    sprintf (buffer, FMT_Operation, StreamPrefix, (int) index);
+    snprintf (buffer, 33, FMT_Operation, StreamPrefix, (int) index);
 }
 
 
 void  GetExtensionName  (char * buffer)
 {
   if (buffer)
-    sprintf (buffer, FMT_Extension, StreamPrefix);
+    snprintf (buffer, 33, FMT_Extension, StreamPrefix);
 }
 
 

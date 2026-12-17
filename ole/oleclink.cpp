@@ -140,7 +140,7 @@ static void ByteSwapCLSID (CLSID* clsid)
 static void GetCustomLinkName  (char* buffer)
 {
   if (buffer)
-    sprintf (buffer, FMT_CustomLink, StreamPrefix);
+    snprintf (buffer, 33, FMT_CustomLink, StreamPrefix);
 }
 
 static Boolean PatternUp (char* stdName)

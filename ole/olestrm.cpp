@@ -2058,11 +2058,16 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
   if (variant->vt & VT_VECTOR)  {
     pvec = (VECTOR *)V_BYREF(variant);
 
-    psz   = new char [ 512 * pvec->cElements ];
+    size_t capacity = pvec->cElements ? pvec->cElements : 1;
+    if (capacity > (size_t)-1 / 512) {
+      return FALSE;
+    }
+    capacity *= 512;
+    psz = new char [capacity];
     if (psz==NULL) {
       return FALSE;
     }
-    sprintf(psz, "[VECTOR of %lu elements, type is %s.]\n",
+    snprintf(psz, capacity, "[VECTOR of %lu elements, type is %s.]\n",
         (unsigned long)pvec->cElements, VariantName(variant->vt ^ VT_VECTOR));
 
     vtType = variant->vt ^ VT_VECTOR;
@@ -2071,9 +2076,9 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
       if ( vtType == VT_VARIANT )
       {
         VTtoString(&pvec->pvar[i], &pstr);
-        sprintf(pstr1, "%50s    %s\n", VariantName(pvec->pvar[i].vt), pstr);
+        snprintf(pstr1, sizeof(pstr1), "%50s    %s\n", VariantName(pvec->pvar[i].vt), pstr);
 
-        strcat(psz, pstr1);
+        strncat(psz, pstr1, capacity - strlen(psz) - 1);
         delete pstr;
         continue;
       }
@@ -2121,12 +2126,12 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
           if (pstr==NULL) {
             return FALSE;
           }
-          sprintf(pstr, "The type is not supported in vector");
+          snprintf(pstr, 256, "The type is not supported in vector");
           break;
       }
-      strcat(psz, "\t\t\t\t\t\t\t\t\t\t\t");
-      strcat(psz, pstr);
-      strcat(psz, "\n");
+      strncat(psz, "\t\t\t\t\t\t\t\t\t\t\t", capacity - strlen(psz) - 1);
+      strncat(psz, pstr, capacity - strlen(psz) - 1);
+      strncat(psz, "\n", capacity - strlen(psz) - 1);
       delete pstr;
     }
 
@@ -2152,7 +2157,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%d", V_I2(variant));
+      snprintf(psz, 256, "%d", V_I2(variant));
       break;
     case VT_UI2:
       psz = new char [256];
@@ -2160,7 +2165,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%u", V_I2(variant));
+      snprintf(psz, 256, "%u", V_I2(variant));
       break;
     case VT_I4:
       psz = new char [256];
@@ -2168,7 +2173,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%ld", (long)V_I4(variant));
+      snprintf(psz, 256, "%ld", (long)V_I4(variant));
       break;
     case VT_UI4:
       psz = new char [256];
@@ -2176,7 +2181,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%lu", (unsigned long)V_I4(variant));
+      snprintf(psz, 256, "%lu", (unsigned long)V_I4(variant));
       break;
     case VT_R4:
       psz = new char [256];
@@ -2184,15 +2189,15 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%f", V_R4(variant));
+      snprintf(psz, 256, "%f", V_R4(variant));
       break;
     case VT_R8:
-      psz = new char [256];
+      psz = new char [512];
       if (psz==NULL) {
         return FALSE;
       }
 
-      sprintf(psz, "%f", V_R8(variant));
+      snprintf(psz, 512, "%f", V_R8(variant));
       break;
     case VT_CY:
       psz = new char [256];
@@ -2201,18 +2206,18 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
       }
 
 #ifdef macintosh
-      sprintf(psz, "$%li.%li", V_CY(variant).Hi, V_CY(variant).Lo);
+      snprintf(psz, 256, "$%li.%li", V_CY(variant).Hi, V_CY(variant).Lo);
 #else
-      sprintf(psz, "$%li.%li", (unsigned long)V_CY(variant).Lo, (long)V_CY(variant).Hi);
+      snprintf(psz, 256, "$%li.%li", (unsigned long)V_CY(variant).Lo, (long)V_CY(variant).Hi);
 #endif
       break;
     case VT_DATE:
-      psz = new char [256];
+      psz = new char [512];
       if (psz==NULL) {
         return FALSE;
       }
 
-      sprintf(psz, "%f s", V_DATE(variant));
+      snprintf(psz, 512, "%f s", V_DATE(variant));
       break;
     case VT_BOOL:
       psz = new char [256];
@@ -2228,7 +2233,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%ld", (long)V_ERROR(variant));
+      snprintf(psz, 256, "%ld", (long)V_ERROR(variant));
       break;
     case VT_I8:
     case VT_INT:
@@ -2239,7 +2244,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
 
       LARGE_INTEGER li;
       memcpy(&li, &V_CY(variant), sizeof(li));
-      sprintf(psz, "%ld%ld", (long)li.HighPart, (unsigned long)li.LowPart);
+      snprintf(psz, 256, "%ld%ld", (long)li.HighPart, (unsigned long)li.LowPart);
       break;
     case VT_UI8:
     case VT_UINT:
@@ -2249,7 +2254,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
       }
 
       memcpy(&li, &V_CY(variant), sizeof(li));
-      sprintf(psz, "%lu%lu", (long)li.HighPart, (unsigned long)li.LowPart);
+      snprintf(psz, 256, "%lu%lu", (long)li.HighPart, (unsigned long)li.LowPart);
       break;
     case VT_LPSTR:
     case VT_STREAM:
@@ -2325,7 +2330,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
       }
 
       CoFileTimeToMacDateTime((FILETIME *)&V_CY(variant), &mactime);
-      sprintf(psz, "%lu", mactime);
+      snprintf(psz, 256, "%lu", mactime);
   #endif
 #endif
       break;
@@ -2335,7 +2340,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "[%lu byte BLOB]",
+      snprintf(psz, 256, "[%lu byte BLOB]",
 	(unsigned long)((BLOB *)V_BYREF(variant))->cbSize);
       break;
     case VT_CF:
@@ -2344,7 +2349,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "[%lu byte CF]",
+      snprintf(psz, 256, "[%lu byte CF]",
 	(unsigned long)((CLIPDATA *)V_BYREF(variant))->cbSize);
       break;
     case VT_CLSID:
@@ -2355,7 +2360,7 @@ Boolean OLEStream::VTtoString(VARIANT *variant, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X",
+      snprintf(psz, 256, "%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X",
           (unsigned int) pclsid->Data1, pclsid->Data2, pclsid->Data3,
           pclsid->Data4[0], pclsid->Data4[1], pclsid->Data4[2],
           pclsid->Data4[3], pclsid->Data4[4], pclsid->Data4[5],
@@ -2389,12 +2394,17 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
   if ( vtType & VT_VECTOR )  {
     VECTOR *pvec = (VECTOR *)pData;
 
-    psz   = new char [ 512 * pvec->cElements ];
+    size_t capacity = pvec->cElements ? pvec->cElements : 1;
+    if (capacity > (size_t)-1 / 512) {
+      return FALSE;
+    }
+    capacity *= 512;
+    psz = new char [capacity];
     if (psz==NULL) {
       return FALSE;
     }
 
-    sprintf(psz, "[VECTOR of %lu elements, type is %s.]\n",
+    snprintf(psz, capacity, "[VECTOR of %lu elements, type is %s.]\n",
         (unsigned long)pvec->cElements, VariantName(vtType ^ VT_VECTOR));
 
     vtType = vtType ^ VT_VECTOR;
@@ -2403,9 +2413,9 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
       if ( vtType == VT_VARIANT )
       {
         VTtoString(&pvec->pvar[i], &pstr);
-        sprintf(pstr1, "%50s    %s\n", VariantName(pvec->pvar[i].vt), pstr);
+        snprintf(pstr1, sizeof(pstr1), "%50s    %s\n", VariantName(pvec->pvar[i].vt), pstr);
 
-        strcat(psz, pstr1);
+        strncat(psz, pstr1, capacity - strlen(psz) - 1);
         delete pstr;
         continue;
       }
@@ -2454,12 +2464,12 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
             return FALSE;
           }
 
-          sprintf(pstr, "The type is not supported in vector");
+          snprintf(pstr, 256, "The type is not supported in vector");
           break;
       }
-      strcat(psz, "\t\t\t\t\t\t\t\t\t\t\t");
-      strcat(psz, pstr);
-      strcat(psz, "\n");
+      strncat(psz, "\t\t\t\t\t\t\t\t\t\t\t", capacity - strlen(psz) - 1);
+      strncat(psz, pstr, capacity - strlen(psz) - 1);
+      strncat(psz, "\n", capacity - strlen(psz) - 1);
       delete pstr;
     }
     *ppsz = psz;
@@ -2485,7 +2495,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%d", *(WORD *)pData);
+      snprintf(psz, 256, "%d", *(WORD *)pData);
       break;
     case VT_UI2:
       psz = new char [256];
@@ -2493,7 +2503,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%u", *(WORD *)pData);
+      snprintf(psz, 256, "%u", *(WORD *)pData);
       break;
     case VT_I4:
       psz = new char [256];
@@ -2501,7 +2511,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%ld", *(long *)pData);
+      snprintf(psz, 256, "%ld", *(long *)pData);
       break;
     case VT_UI4:
       psz = new char [256];
@@ -2509,7 +2519,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%lu", (unsigned long)*(DWORD *)pData);
+      snprintf(psz, 256, "%lu", (unsigned long)*(DWORD *)pData);
       break;
     case VT_R4:
       psz = new char [256];
@@ -2517,15 +2527,15 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%f", *(float *)pData);
+      snprintf(psz, 256, "%f", *(float *)pData);
       break;
     case VT_R8:
-      psz = new char [256];
+      psz = new char [512];
       if (psz==NULL) {
         return FALSE;
       }
 
-      sprintf(psz, "%f", *(double *)pData);
+      snprintf(psz, 512, "%f", *(double *)pData);
       break;
     case VT_CY:
       psz = new char [256];
@@ -2534,19 +2544,19 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
       }
 
 #ifdef macintosh
-      sprintf(psz, "$%li.%li", ((CY *)pData)->Hi, ((CY *)pData)->Lo);
+      snprintf(psz, 256, "$%li.%li", ((CY *)pData)->Hi, ((CY *)pData)->Lo);
 #else
-      sprintf(psz, "$%li.%li", (unsigned long)((CY *)pData)->Lo,
+      snprintf(psz, 256, "$%li.%li", (unsigned long)((CY *)pData)->Lo,
 	(long)((CY *)pData)->Hi);
 #endif
       break;
     case VT_DATE:
-      psz = new char [256];
+      psz = new char [512];
       if (psz==NULL) {
         return FALSE;
       }
 
-      sprintf(psz, "%f s", *(DATE *)pData);
+      snprintf(psz, 512, "%f s", *(DATE *)pData);
       break;
     case VT_BOOL:
       psz = new char [256];
@@ -2562,7 +2572,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%ld", (long)*(DWORD *)pData);
+      snprintf(psz, 256, "%ld", (long)*(DWORD *)pData);
       break;
     case VT_I8:
     case VT_INT:
@@ -2573,7 +2583,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
 
       LARGE_INTEGER li;
       li = *(LARGE_INTEGER *)pData;
-      sprintf(psz, "%ld%ld", (long)li.HighPart, (unsigned long)li.LowPart);
+      snprintf(psz, 256, "%ld%ld", (long)li.HighPart, (unsigned long)li.LowPart);
       break;
     case VT_UI8:
     case VT_UINT:
@@ -2583,7 +2593,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
       }
 
       li = *(LARGE_INTEGER *)pData;
-      sprintf(psz, "%lu%lu", (long)li.HighPart, (unsigned long)li.LowPart);
+      snprintf(psz, 256, "%lu%lu", (long)li.HighPart, (unsigned long)li.LowPart);
       break;
     case VT_LPSTR:
     case VT_STREAM:
@@ -2638,7 +2648,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
       }
 
       CoFileTimeToMacDateTime((FILETIME *)pData, &mactime);
-      sprintf(psz, "%lu", mactime);
+      snprintf(psz, 256, "%lu", mactime);
   #endif
 #endif
       break;
@@ -2648,7 +2658,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "[%lu byte BLOB]",
+      snprintf(psz, 256, "[%lu byte BLOB]",
 	(unsigned long)((BLOB *)pData)->cbSize);
       break;
     case VT_CF:
@@ -2657,7 +2667,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "[%lu byte CF]",
+      snprintf(psz, 256, "[%lu byte CF]",
 	(unsigned long)((CLIPDATA *)pData)->cbSize);
       break;
     case VT_CLSID:
@@ -2668,7 +2678,7 @@ Boolean OLEStream::VTtoString(BYTE *pData, DWORD vtType, char **ppsz)
         return FALSE;
       }
 
-      sprintf(psz, "%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X",
+      snprintf(psz, 256, "%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X",
           (unsigned int) pclsid->Data1, pclsid->Data2, pclsid->Data3,
           pclsid->Data4[0], pclsid->Data4[1], pclsid->Data4[2],
           pclsid->Data4[3], pclsid->Data4[4], pclsid->Data4[5],
