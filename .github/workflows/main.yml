@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 
-name: main
+name: Main
 jobs:
   build_linux:
     name: Build Linux
