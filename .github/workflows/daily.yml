@@ -75,3 +75,52 @@ jobs:
 
       - name: Install Libfpx
         run: make install
+
+  build_linux_musl:
+    name: Linux musl ${{ matrix.architecture }} (${{ matrix.compiler }})
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [ x64, arm64 ]
+        compiler: [ gcc, clang ]
+        include:
+          - architecture: x64
+            runner: ubuntu-24.04
+          - architecture: arm64
+            runner: ubuntu-24.04-arm
+          - compiler: gcc
+            c_compiler: gcc
+            cxx_compiler: g++
+            packages: gcc
+          - compiler: clang
+            c_compiler: clang-20
+            cxx_compiler: clang++-20
+            packages: clang20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and test Libfpx
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/work" \
+            --workdir /work \
+            --env CC=${{ matrix.c_compiler }} \
+            --env CXX=${{ matrix.cxx_compiler }} \
+            --env 'CFLAGS=-O2 -Wall -Wextra -Werror' \
+            --env 'CXXFLAGS=-O2 -Wall -Wextra -Werror' \
+            alpine:3.23 sh -ec '
+              apk add --no-cache autoconf automake build-base libtool pkgconf ${{ matrix.packages }}
+              autoreconf -fiv
+              CFLAGS=-O2 CXXFLAGS=-O2 ./configure || { cat config.log; exit 1; }
+              make CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS"
+              if ! make check CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS"; then
+                if [ -f test-suite.log ]; then cat test-suite.log; fi
+                exit 1
+              fi
+              make install CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS"
+            '
