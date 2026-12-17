@@ -14,8 +14,22 @@ jobs:
   build_linux:
     name: Build Linux
     container:
-      image: ubuntu:20.04
-    runs-on: ubuntu-latest
+      image: ubuntu:22.04
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ gcc, clang ]
+        include:
+          - compiler: gcc
+            cxx_compiler: g++
+            compiler_flags: -O2 -Wall -Wextra -Werror
+            packages: gcc g++
+          - compiler: clang
+            cxx_compiler: clang++
+            compiler_flags: -O2 -Wall -Wextra -Werror
+            packages: clang
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
@@ -27,12 +41,14 @@ jobs:
           set -e
           export DEBIAN_FRONTEND=noninteractive
           apt-get update && \
-          apt-get install -y autoconf gcc g++ git libtool locales make pkg-config
+          apt-get install -y autoconf git libtool locales make pkg-config ${{ matrix.packages }}
 
       - name: Configure Libfpx
         env:
-          CFLAGS: '-Wall -Wextra -Werror -Wno-error=deprecated-copy -Wno-error=class-memaccess'
-          CXXFLAGS: '-Wall -Wextra -Werror -Wno-error=deprecated-copy -Wno-error=class-memaccess'
+          CC: ${{ matrix.compiler }}
+          CXX: ${{ matrix.cxx_compiler }}
+          CFLAGS: ${{ matrix.compiler_flags }}
+          CXXFLAGS: ${{ matrix.compiler_flags }}
         run: |
           autoreconf -fiv
           ./configure
