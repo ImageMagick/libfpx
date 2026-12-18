@@ -1003,10 +1003,13 @@ DWORD OLEStream::ReadVT_VECTOR(DWORD dwType, VECTOR **ppVector)
 
       // Read each string in the vector
       for ( i= 0; i < pvector->cElements; i++ ) {
+        pstr = NULL;
         strLen = ReadVT_LPSTR(&pstr);
 
         // Save the string into vector
         pvector->prgpsz[i] = pstr;
+        if (!strLen)
+          return FALSE;
 
         // Add the total length of strings (bytes counts)
         len += strLen;
@@ -1026,10 +1029,13 @@ DWORD OLEStream::ReadVT_VECTOR(DWORD dwType, VECTOR **ppVector)
 
       // Read each wide string in the vector
       for ( i= 0; i < pvector->cElements; i++ ) {
+        pwstr = NULL;
         strLen = ReadVT_LPWSTR(&pwstr);
 
         // Save the wide string into vector
         pvector->prgpwz[i] = pwstr;
+        if (!strLen)
+          return FALSE;
 
         // Add the total length of wide strings (bytes counts)
         len += strLen;
