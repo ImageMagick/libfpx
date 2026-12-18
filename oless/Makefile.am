@@ -5,7 +5,7 @@ AUTOMAKE_OPTIONS = 1.9 subdir-objects dist-zip dist-bzip2 foreign
 #INCLUDES = -I$(top_srcdir)/basics -I$(top_srcdir)/fpx -I$(top_srcdir)/ole \
 #	-I$(top_srcdir)/ri_image -I$(top_srcdir)/jpeg -I$(top_srcdir)/oless \
 #	-I$(top_srcdir)/oless/h
-AM_CPPFLAGS =  \
+AM_CPPFLAGS = -I$(top_srcdir) \
 	-I$(top_srcdir)/oless -I$(top_srcdir)/oless/h
 
 # A convenience library

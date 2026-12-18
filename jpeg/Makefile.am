@@ -2,7 +2,7 @@
 # Don't require all the GNU mandated files
 AUTOMAKE_OPTIONS = 1.9 subdir-objects dist-zip dist-bzip2 foreign
 
-AM_CPPFLAGS = -I$(top_srcdir)/basics -I$(top_srcdir)/fpx -I$(top_srcdir)/ole \
+AM_CPPFLAGS = -I$(top_srcdir) -I$(top_srcdir)/basics -I$(top_srcdir)/fpx -I$(top_srcdir)/ole \
 	-I$(top_srcdir)/ri_image -I$(top_srcdir)/jpeg -I$(top_srcdir)/oless \
 	-I$(top_srcdir)/oless/h
 
