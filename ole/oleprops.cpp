@@ -140,12 +140,11 @@ Boolean OLEPropertySet::Commit()
 Boolean OLEPropertySet::Revert( )
 {
   // Call the parent function
-  OLEHeaderStream::Revert();
+  if (!OLEHeaderStream::Revert())
+    return false;
 
   // Read the section
-  pPropSection->Read();
-
-  return true;
+  return pPropSection->Read();
 }
 
 // Display the entire property set
@@ -355,8 +354,10 @@ Boolean OLEPropertySection::Read()
   DWORD       *pProperID, *pProperOffset;
   OLEProperty*  pNewProperty;
   DWORD       i;
+  DWORD       declaredNumOfProp;
 
   if ( ppOLEProp )  { cleanProps(ppOLEProp, numOfProp);  ppOLEProp = NULL; }
+  numOfProp = 0;
 
   // Read the section FMTID and offset
   parPropSet->ReadVT_CLSID(&secID);
@@ -366,24 +367,26 @@ Boolean OLEPropertySection::Read()
 
   // Read the section size and number of properties
   parPropSet->ReadVT_I4(&sectionSize);
-  parPropSet->ReadVT_I4(&numOfProp);
+  parPropSet->ReadVT_I4(&declaredNumOfProp);
 
-  pProperID     = new DWORD [numOfProp];
+  pProperID     = new DWORD [declaredNumOfProp];
   if (pProperID==NULL) {
     return false;
   }
-  pProperOffset   = new DWORD [numOfProp];
+  pProperOffset   = new DWORD [declaredNumOfProp];
   if (pProperOffset==NULL) {
+    delete[] pProperID;
     return false;
   }
 
-  for ( i = 0; i < numOfProp; i++ ) {
+  for ( i = 0; i < declaredNumOfProp; i++ ) {
     parPropSet->ReadVT_I4(&pProperID[i]);
     parPropSet->ReadVT_I4(&properOffset);
     pProperOffset[i] = properOffset;
   }
 
-  for ( i = 0; i < numOfProp; i++ ) {
+  for ( i = 0; i < declaredNumOfProp; i++ ) {
+    pNewProperty = NULL;
 
     // Set the stream pointer to the beginning of the property data
     parPropSet->Seek(sectionOffset + pProperOffset[i]);
@@ -401,14 +404,14 @@ Boolean OLEPropertySection::Read()
 
       // Allocate a property object and it's array of entries
       if (!(pNewProperty = new OLEProperty(parPropSet, this, pProperID[i], DICT_PROP_TYPE)))
-        return false;
+        goto read_failure;
       if (!(pNewProperty->pDict = AllocDICTIONARY(numEntries) ))
-        return false;
+        goto read_failure;
 
       // Read the entries. Set 'len' to size of entries read
       pNewProperty->len = parPropSet->ReadDICT_ENTRIES(pNewProperty->pDict);
       if( !pNewProperty->len )
-        return false;
+        goto read_failure;
     }
     else {
 
@@ -416,20 +419,37 @@ Boolean OLEPropertySection::Read()
       parPropSet->ReadVT_I4(&properType);
 
       if (!(pNewProperty = new OLEProperty(parPropSet, this, pProperID[i], properType)))
-        return false;
+        goto read_failure;
 
       // Read the property type/values pair into variant structure
       pNewProperty->val.vt = (unsigned short) properType;
       pNewProperty->len = parPropSet->ReadVT(&pNewProperty->val);
     }
 
-    if ( !Renew(pNewProperty, (short)i+1))
-      return false;
+    if ( !Renew(pNewProperty, (short)i+1)) {
+      delete pNewProperty;
+      pNewProperty = NULL;
+      goto read_failure;
+    }
+    numOfProp = i + 1;
   }
   // DAG PURE1
   delete[] pProperID;
   delete[] pProperOffset;
   return true;
+
+read_failure:
+  if (pNewProperty)
+    delete pNewProperty;
+  delete[] pProperID;
+  delete[] pProperOffset;
+  if (ppOLEProp)
+  {
+    cleanProps(ppOLEProp, numOfProp);
+    ppOLEProp = NULL;
+    numOfProp = 0;
+  }
+  return false;
 }
 
 // Write a property section
