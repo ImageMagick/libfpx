@@ -19,8 +19,6 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
-      semantic_version: ${{ steps.version.outputs.semantic_version }}
-      timestamp: ${{ steps.version.outputs.timestamp }}
       publish: ${{ steps.version.outputs.publish }}
 
     steps:
@@ -38,16 +36,10 @@ jobs:
             echo "Invalid beta flag '$is_beta'." >&2
             exit 1
           fi
-          semantic_version="${version/-/.}"
-          timestamp=$(TZ=UTC git log -1 --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=%cd)
           tag=$(git describe --tags HEAD --exact-match || true)
 
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "semantic_version=$semantic_version" >> "$GITHUB_OUTPUT"
-          echo "timestamp=$timestamp" >> "$GITHUB_OUTPUT"
           echo "version=$version"
-          echo "semantic_version=$semantic_version"
-          echo "timestamp=$timestamp"
           echo "is_beta=$is_beta"
           if [[ "$tag" == "$version" && "$is_beta" == n ]]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
