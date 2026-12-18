@@ -194,7 +194,7 @@ FRAME *DP_Parse_SOF(
     FRAME *frame;
     FRAME_COMPONENT *comp;
     
-    if ((len = Get_Segment_Length(db_state)) < 2) {
+    if ((len = Get_Segment_Length(db_state)) < 8) {
         *error_code = ERROR_DATA;
         return(NULL);
     }
@@ -212,6 +212,18 @@ FRAME *DP_Parse_SOF(
     frame->width  += *p++;
     frame->ncomps  = *p++;
 
+    if ((frame->ncomps < 1) || (frame->ncomps > 4)) {
+        FPX_free(frame);
+        *error_code = ERROR_COMP;
+        return(NULL);
+    }
+
+    if (len != 8 + 3 * frame->ncomps) {
+        FPX_free(frame);
+        *error_code = ERROR_DATA;
+        return(NULL);
+    }
+
     if (frame->height == 0) {
         FPX_free(frame);
         *error_code = ERROR_DNL;
@@ -228,10 +240,20 @@ FRAME *DP_Parse_SOF(
     /* Parse components and compute max hsampling and vsampling */
     maxh = maxv = 0;
     for (comp = frame->comps, i = 0; i < frame->ncomps; i++, comp++) {
+        int sampling;
+
         comp->ident = *p++;
-        comp->hsampling = ((int) *p) >> 4;
-        comp->vsampling = *p++ & 0xf;
+        sampling = *p++;
+        comp->hsampling = sampling >> 4;
+        comp->vsampling = sampling & 0xf;
         comp->quant_sel = *p++;
+        if ((comp->hsampling < 1) || (comp->hsampling > 4) ||
+            (comp->vsampling < 1) || (comp->vsampling > 4)) {
+            FPX_free(frame->comps);
+            FPX_free(frame);
+            *error_code = ERROR_DATA;
+            return(NULL);
+        }
         if (maxh < comp->hsampling) maxh = comp->hsampling;
         if (maxv < comp->vsampling) maxv = comp->vsampling;
     }
