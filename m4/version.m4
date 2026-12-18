@@ -1,5 +1,5 @@
 m4_define([fpx_major_version], [1])
 m4_define([fpx_minor_version], [3])
-m4_define([fpx_micro_version], [1])
-m4_define([fpx_patchlevel_version], [10])
+m4_define([fpx_micro_version], [2])
+m4_define([fpx_patchlevel_version], [0])
 m4_define([fpx_is_beta], [y])

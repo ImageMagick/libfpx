@@ -6,6 +6,7 @@ Makefile
 fpxlib-config.h
 libtool
 stamp-h1
+/fpx/version.h
 
 config.*
 *.o

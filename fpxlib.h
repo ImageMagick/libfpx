@@ -370,6 +370,9 @@ FPXStatus FPX_GetToolkitVersion (
          char* versionName,
          long* versionNumber);
 
+/* Return the library version. The returned string must not be freed. */
+const char *FPX_GetLibraryVersion(void);
+
 /* Global options
  * --------------
  */

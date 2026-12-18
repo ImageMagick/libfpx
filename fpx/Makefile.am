@@ -2,7 +2,7 @@
 # Don't require all the GNU mandated files
 AUTOMAKE_OPTIONS = 1.9 subdir-objects dist-zip dist-bzip2 foreign
 
-AM_CPPFLAGS = -I$(top_srcdir)/basics -I$(top_srcdir)/fpx -I$(top_srcdir)/ole \
+AM_CPPFLAGS = -I$(top_builddir)/fpx -I$(top_srcdir)/basics -I$(top_srcdir)/fpx -I$(top_srcdir)/ole \
 	-I$(top_srcdir)/ri_image -I$(top_srcdir)/jpeg -I$(top_srcdir)/oless \
 	-I$(top_srcdir)/oless/h
 
@@ -21,4 +21,5 @@ EXTRA_DIST =
 # Headers which are not installed but which are distributed
 noinst_HEADERS = \
   buffdesc.h coltwist.h f_fpxio.h f_fpxvw.h fpxformt.h fpximgvw.h \
-  fpxlibio.h fpxutils.h imginfio.h pres_fpx.h ptil_fpx.h thmbnail.h
+  fpxlibio.h fpxutils.h imginfio.h pres_fpx.h ptil_fpx.h thmbnail.h \
+  version.h

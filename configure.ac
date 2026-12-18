@@ -8,7 +8,7 @@ AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_HEADERS([fpxlib-config.h])
 AC_CONFIG_FILES(Makefile basics/Makefile fpx/Makefile jpeg/Makefile \
-  ole/Makefile ri_image/Makefile oless/Makefile)
+  ole/Makefile ri_image/Makefile oless/Makefile fpx/version.h)
 
 # Set version
 MAJOR_VERSION=fpx_major_version
@@ -21,6 +21,7 @@ else
   PACKAGE_VERSION_ADDENDUM=''
 fi
 echo "configuring Digital Imaging Group FlashPIX ${PACKAGE_VERSION}${PACKAGE_VERSION_ADDENDUM}"
+AC_SUBST(PACKAGE_VERSION_ADDENDUM)dnl
 AC_SUBST(MAJOR_VERSION)dnl
 AC_SUBST(MINOR_VERSION)dnl
 AC_SUBST(MICRO_VERSION)dnl
@@ -31,6 +32,7 @@ AC_CANONICAL_SYSTEM
 AM_SANITY_CHECK
 
 AM_INIT_AUTOMAKE([foreign subdir-objects dist-zip dist-bzip2 dist-xz tar-ustar -Wall])
+AC_SUBST([CONFIGURE_DEPENDENCIES],["$CONFIGURE_DEPENDENCIES \$(top_srcdir)/m4/version.m4"])
 
 # Add configure option --enable-maintainer-mode which enables dependency
 # checking and generation useful to package maintainers.  This is made an

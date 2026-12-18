@@ -30,14 +30,18 @@ libfpx_la_LIBADD = \
   basics/libBasics.la fpx/libfpx.la jpeg/libJpeg.la ole/libole.la \
   ri_image/libRiImage.la oless/libOless.la
 
-check_PROGRAMS = tests/oless/reftest
+check_PROGRAMS = tests/oless/reftest tests/fpx/version
 tests_oless_reftest_SOURCES = oless/test/reftest/reftest.cxx
 tests_oless_reftest_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/oless/h
 tests_oless_reftest_LDADD = oless/libOless.la
+tests_fpx_version_SOURCES = tests/fpx/version.cpp
+tests_fpx_version_LDADD = libfpx.la
 
-TESTS = tests/oless/reftest.sh
-LOG_COMPILER = $(SHELL)
-TESTS_ENVIRONMENT = REFERENCE_TEST='$(abs_top_builddir)/tests/oless/reftest$(EXEEXT)'
+TESTS = tests/oless/reftest.sh tests/fpx/version$(EXEEXT)
+TEST_EXTENSIONS = .sh
+SH_LOG_COMPILER = $(SHELL)
+TESTS_ENVIRONMENT = REFERENCE_TEST='$(abs_top_builddir)/tests/oless/reftest$(EXEEXT)' \
+  FPX_EXPECTED_VERSION='$(PACKAGE_VERSION)$(PACKAGE_VERSION_ADDENDUM)'
 
 MAJOR_VERSION=@MAJOR_VERSION@
 MINOR_VERSION=@MINOR_VERSION@

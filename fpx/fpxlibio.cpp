@@ -69,6 +69,7 @@
 #if defined(_UNIX) // for CoFileTimeNow
   #include "time.hxx"
 #endif
+#include <version.h>
 
 //  Constants
 //  ---------
@@ -617,6 +618,11 @@ FPXStatus FPX_GetToolkitVersion ( char* versionName, long* versionNumber)
   *versionNumber = GtheSystemToolkit->GetToolkitVersion();
 
   return FPX_OK;
+}
+
+const char *FPX_GetLibraryVersion(void)
+{
+  return FPX_LIBRARY_VERSION;
 }
 
 FPXStatus FPX_SetResampleMethod ( FPXResampleMethod method)
