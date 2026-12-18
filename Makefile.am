@@ -51,6 +51,7 @@ EXTRA_DIST = \
 	commk.gcc \
 	depend.gcc \
 	fpx.h \
+	m4/version.m4 \
 	makefile.gcc \
 	doc/fpx_api.pdf \
 	doc/readme.txt \
@@ -119,5 +120,5 @@ EXTRA_DIST = \
 	macdeps/xvt_type.h
 
 # Headers which are not installed but which are distributed
-noinst_HEADERS = flashpix.h
+noinst_HEADERS = flashpix.h fpxattributes.h
 

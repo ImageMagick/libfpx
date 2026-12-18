@@ -1,5 +1,8 @@
 AC_PREREQ(2.60)
-AC_INIT([libfpx],[1.3.1-10],[http://www.imagemagick.org],[libfpx])
+m4_include([m4/version.m4])
+m4_define([fpx_version],
+          [fpx_major_version.fpx_minor_version.fpx_micro_version-fpx_patchlevel_version])
+AC_INIT([libfpx],[fpx_version],[http://www.imagemagick.org],[libfpx])
 AC_CONFIG_SRCDIR(fpx/buffdesc.h)
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
@@ -8,10 +11,15 @@ AC_CONFIG_FILES(Makefile basics/Makefile fpx/Makefile jpeg/Makefile \
   ole/Makefile ri_image/Makefile oless/Makefile)
 
 # Set version
-MAJOR_VERSION=1
-MINOR_VERSION=3
-MICRO_VERSION=1
-PATCH_VERSION=10
+MAJOR_VERSION=fpx_major_version
+MINOR_VERSION=fpx_minor_version
+MICRO_VERSION=fpx_micro_version
+PATCH_VERSION=fpx_patchlevel_version
+if test "fpx_is_beta" = 'y'; then
+  PACKAGE_VERSION_ADDENDUM=' (Beta)'
+else
+  PACKAGE_VERSION_ADDENDUM=''
+fi
 echo "configuring Digital Imaging Group FlashPIX ${PACKAGE_VERSION}${PACKAGE_VERSION_ADDENDUM}"
 AC_SUBST(MAJOR_VERSION)dnl
 AC_SUBST(MINOR_VERSION)dnl
