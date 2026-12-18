@@ -218,7 +218,7 @@ FRAME *DP_Parse_SOF(
         return(NULL);
     }
 
-    if (len != 8 + 3 * frame->ncomps) {
+    if (len != 8U + 3U * (unsigned int) frame->ncomps) {
         FPX_free(frame);
         *error_code = ERROR_DATA;
         return(NULL);
