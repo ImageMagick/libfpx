@@ -1,0 +1,127 @@
+on:
+  workflow_dispatch:
+  push:
+    branches:
+    - '**'
+    tags:
+    - '*'
+  pull_request:
+    branches:
+    - main
+
+permissions:
+  contents: read
+
+name: Release
+jobs:
+  version:
+    name: Set version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      semantic_version: ${{ steps.version.outputs.semantic_version }}
+      timestamp: ${{ steps.version.outputs.timestamp }}
+      publish: ${{ steps.version.outputs.publish }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set version
+        id: version
+        run: |
+          version=$(grep -oP "^PACKAGE_VERSION='\K[0-9.-]+" configure)
+          is_beta=$(sed -n 's/^m4_define(\[fpx_is_beta\], \[\([yn]\)\])$/\1/p' m4/version.m4)
+          if [[ "$is_beta" != y && "$is_beta" != n ]]; then
+            echo "Invalid beta flag '$is_beta'." >&2
+            exit 1
+          fi
+          semantic_version="${version/-/.}"
+          timestamp=$(TZ=UTC git log -1 --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=%cd)
+          tag=$(git describe --tags HEAD --exact-match || true)
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "semantic_version=$semantic_version" >> "$GITHUB_OUTPUT"
+          echo "timestamp=$timestamp" >> "$GITHUB_OUTPUT"
+          echo "version=$version"
+          echo "semantic_version=$semantic_version"
+          echo "timestamp=$timestamp"
+          echo "is_beta=$is_beta"
+          if [[ "$tag" == "$version" && "$is_beta" == n ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "publish=true"
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$version" ]]; then
+            echo "Tag '$GITHUB_REF_NAME' does not match version '$version'." >&2
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag && "$is_beta" == y ]]; then
+            echo "Cannot publish a beta version." >&2
+            exit 1
+          fi
+
+  source:
+    name: Create source archive
+    runs-on: ubuntu-24.04
+    needs: version
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config
+
+      - name: Configure Libfpx
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          autoreconf -fiv
+          ./configure
+          configured_version=$(sed -n 's/^PACKAGE_VERSION = //p' Makefile)
+          if [[ "$configured_version" != "$VERSION" ]]; then
+            echo "Configured version '$configured_version' does not match '$VERSION'." >&2
+            exit 1
+          fi
+
+      - name: Create and check source archive
+        run: make distcheck
+
+      - name: Upload source archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
+        with:
+          name: libfpx-${{ needs.version.outputs.version }}-source
+          path: libfpx-${{ needs.version.outputs.version }}.tar.xz
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    needs:
+      - source
+      - version
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 #v8.0.2
+        with:
+          name: libfpx-${{ needs.version.outputs.version }}-source
+          path: artifacts
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          gh release create "$VERSION" artifacts/*.tar.xz \
+            --verify-tag \
+            --title "$VERSION" \
+            --notes "$VERSION"
