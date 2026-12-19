@@ -84,11 +84,21 @@ jobs:
       - name: Create and check source archive
         run: make distcheck
 
+      - name: Sign source archive
+        if: github.event_name != 'pull_request'
+        uses: ImageMagick/gpg-signing-action@c3a2907afe4cbfe83ef82f5df9bcf2c4d88da6cf #v1.0.0
+        with:
+          key: ${{ secrets.GPG_KEY }}
+          passphrase: ${{ secrets.GPG_PASSPHRASE }}
+          files: libfpx-${{ needs.version.outputs.version }}.tar.xz
+
       - name: Upload source archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 #v7.0.2
         with:
           name: libfpx-${{ needs.version.outputs.version }}-source
-          path: libfpx-${{ needs.version.outputs.version }}.tar.xz
+          path: |
+            libfpx-${{ needs.version.outputs.version }}.tar.xz
+            libfpx-${{ needs.version.outputs.version }}.tar.xz.asc
           if-no-files-found: error
 
   release:
@@ -113,7 +123,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          gh release create "$VERSION" artifacts/*.tar.xz \
+          test -f "artifacts/libfpx-$VERSION.tar.xz.asc"
+          gh release create "$VERSION" "artifacts/libfpx-$VERSION.tar.xz" "artifacts/libfpx-$VERSION.tar.xz.asc" \
             --verify-tag \
             --title "$VERSION" \
             --notes "$VERSION"
