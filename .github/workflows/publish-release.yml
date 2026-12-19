@@ -1,0 +1,70 @@
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+name: Publish release
+jobs:
+  publish:
+    name: Publish release
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Install autoconf
+        run: |
+          curl -fsSL -o autoconf2.69.deb https://archive.ubuntu.com/ubuntu/pool/universe/a/autoconf2.69/autoconf2.69_2.69-3_all.deb
+          sudo apt-get update
+          sudo apt-get install -y ./autoconf2.69.deb
+
+      - name: Create GitHub app token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc #v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Configure git
+        run: |
+          git config user.name '${{ steps.app-token.outputs.app-slug }}[bot]'
+          git config user.email '${{ vars.APP_USER_ID }}+${{ steps.app-token.outputs.app-slug }}[bot]@users.noreply.github.com'
+
+      - name: Create release commit
+        run: |
+          is_beta=$(grep -oP "fpx_is_beta\], \[\K[yn]" m4/version.m4)
+          if [[ "$is_beta" != "y" ]]; then
+            echo "Error: fpx_is_beta is '$is_beta', expected 'y'. Aborting."
+            exit 1
+          fi
+
+          sed -i 's/m4_define(\[fpx_is_beta\], \[y\])/m4_define([fpx_is_beta], [n])/' m4/version.m4
+          autoconf2.69 --force
+
+          version=$(grep -oP "PACKAGE_VERSION='\K[0-9.-]+" configure)
+          echo "Releasing version: $version"
+
+          git add configure m4/version.m4
+          git commit -m "Release $version"
+          git tag -a "$version" -m "Release $version"
+          git push --follow-tags
+
+      - name: Create beta release commit
+        run: |
+          patchlevel=$(grep -oP "fpx_patchlevel_version\], \[\K[0-9]+" m4/version.m4)
+          new_patchlevel=$((patchlevel + 1))
+          sed -i "s/m4_define(\[fpx_patchlevel_version\], \[$patchlevel\])/m4_define([fpx_patchlevel_version], [$new_patchlevel])/" m4/version.m4
+          sed -i 's/m4_define(\[fpx_is_beta\], \[n\])/m4_define([fpx_is_beta], [y])/' m4/version.m4
+          autoconf2.69 --force
+
+          version=$(grep -oP "PACKAGE_VERSION='\K[0-9.-]+" configure)
+          echo "Starting beta version: $version"
+
+          git add configure m4/version.m4
+          git commit -m "Start $version beta development"
+          git push
