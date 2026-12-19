@@ -2,7 +2,7 @@ AC_PREREQ(2.60)
 m4_include([m4/version.m4])
 m4_define([fpx_version],
           [fpx_major_version.fpx_minor_version.fpx_micro_version-fpx_patchlevel_version])
-AC_INIT([libfpx],[fpx_version],[http://www.imagemagick.org],[libfpx])
+AC_INIT([libfpx],[fpx_version],[https://github.com/ImageMagick/libfpx/issues],[libfpx])
 AC_CONFIG_SRCDIR(fpx/buffdesc.h)
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
