@@ -2998,7 +2998,7 @@ MAJOR_VERSION=1
 MINOR_VERSION=3
 MICRO_VERSION=2
 PATCH_VERSION=0
-if test "y" = 'y'; then
+if test "n" = 'y'; then
   PACKAGE_VERSION_ADDENDUM=' (Beta)'
 else
   PACKAGE_VERSION_ADDENDUM=''
