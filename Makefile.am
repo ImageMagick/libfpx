@@ -57,6 +57,7 @@ EXTRA_DIST = \
 	fpx.h \
 	m4/version.m4 \
 	makefile.gcc \
+	tests/oless/reftest.sh \
 	doc/fpx_api.pdf \
 	doc/readme.txt \
 	doc/ri_arch.pdf \
