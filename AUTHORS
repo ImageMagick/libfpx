@@ -1,8 +1,5 @@
-This package is currently maintained by the ImageMagick Studio,
-http:://www.imagemagick.org/. It is available from
-ftp://ftp.imagemagick.org/pub/ImageMagick/delegates/ as well as via
-the 'fpx' module from ImageMagick CVS. All change history, starting
-with the original distribution is available in ImageMagick CVS.
+This package is maintained by ImageMagick Studio (https://imagemagick.org/).
+It is available from https://github.com/ImageMagick/libfpx.
 
 The Flashpix OpenSource Toolkit, is based on source code obtained from
 the Digital Imaging Group Inc., and includes a sample FlashPIX library
