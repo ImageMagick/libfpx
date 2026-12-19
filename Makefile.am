@@ -49,18 +49,13 @@ MICRO_VERSION=@MICRO_VERSION@
 
 # Additional files to distribute
 EXTRA_DIST = \
-	README \
-	README.gcc \
 	_mac.sea \
 	commk.gcc \
 	depend.gcc \
 	fpx.h \
-	m4/version.m4 \
 	makefile.gcc \
-	tests/oless/reftest.sh \
-	doc/fpx_api.pdf \
-	doc/readme.txt \
-	doc/ri_arch.pdf \
+	README \
+	README.gcc \
 	_win/fpxlib.aps \
 	_win/fpxlib.dsp \
 	_win/fpxlib.dsw \
@@ -70,6 +65,10 @@ EXTRA_DIST = \
 	_win/jpeglib.dsp \
 	_win/jpeglib.rc \
 	_win/resource.h \
+	doc/fpx_api.pdf \
+	doc/readme.txt \
+	doc/ri_arch.pdf \
+	m4/version.m4 \
 	macdeps/aliases.h \
 	macdeps/appleeve.h \
 	macdeps/appletal.h \
@@ -119,10 +118,11 @@ EXTRA_DIST = \
 	macdeps/xbitmap.h \
 	macdeps/xnoffscr.h \
 	macdeps/xtrackab.h \
-	macdeps/xvt_env.h \
 	macdeps/xvt.h \
+	macdeps/xvt_env.h \
 	macdeps/xvt_styp.h \
-	macdeps/xvt_type.h
+	macdeps/xvt_type.h \
+	tests/oless/reftest.sh
 
 # Headers which are not installed but which are distributed
 noinst_HEADERS = flashpix.h fpxattributes.h
