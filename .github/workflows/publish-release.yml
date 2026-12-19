@@ -13,9 +13,8 @@ jobs:
     steps:
       - name: Install autoconf
         run: |
-          curl -fsSL -o autoconf2.69.deb https://archive.ubuntu.com/ubuntu/pool/universe/a/autoconf2.69/autoconf2.69_2.69-3_all.deb
-          sudo apt-get update
-          sudo apt-get install -y ./autoconf2.69.deb
+          curl -fsSL -o autoconf_2.72.deb https://archive.ubuntu.com/ubuntu/pool/main/a/autoconf/autoconf_2.72-3.1ubuntu1_all.deb
+          sudo dpkg -i autoconf_2.72.deb
 
       - name: Create GitHub app token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc #v3.4.0
@@ -44,7 +43,7 @@ jobs:
           fi
 
           sed -i 's/m4_define(\[fpx_is_beta\], \[y\])/m4_define([fpx_is_beta], [n])/' m4/version.m4
-          autoconf2.69 --force
+          autoconf --force
 
           version=$(grep -oP "PACKAGE_VERSION='\K[0-9.-]+" configure)
           echo "Releasing version: $version"
@@ -60,7 +59,7 @@ jobs:
           new_patchlevel=$((patchlevel + 1))
           sed -i "s/m4_define(\[fpx_patchlevel_version\], \[$patchlevel\])/m4_define([fpx_patchlevel_version], [$new_patchlevel])/" m4/version.m4
           sed -i 's/m4_define(\[fpx_is_beta\], \[n\])/m4_define([fpx_is_beta], [y])/' m4/version.m4
-          autoconf2.69 --force
+          autoconf --force
 
           version=$(grep -oP "PACKAGE_VERSION='\K[0-9.-]+" configure)
           echo "Starting beta version: $version"
