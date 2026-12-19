@@ -53,6 +53,7 @@ EXTRA_DIST = \
 	commk.gcc \
 	depend.gcc \
 	fpx.h \
+	LICENSE \
 	makefile.gcc \
 	README \
 	README.gcc \
